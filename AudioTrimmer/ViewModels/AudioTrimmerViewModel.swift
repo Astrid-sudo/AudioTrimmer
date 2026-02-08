@@ -22,8 +22,8 @@ final class AudioTrimmerViewModel {
 
     // MARK: - Layout Constants
 
-    @ObservationIgnored let barWidth: CGFloat = 3
-    @ObservationIgnored let barSpacing: CGFloat = 2
+    @ObservationIgnored let barWidth: CGFloat = Sizing.waveformBarWidth
+    @ObservationIgnored let barSpacing: CGFloat = Sizing.waveformBarSpacing
 
     // MARK: - Init
 

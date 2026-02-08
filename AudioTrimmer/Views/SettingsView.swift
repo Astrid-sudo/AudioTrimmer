@@ -66,7 +66,7 @@ struct SettingsView: View {
                     }
                 }
                 .pickerStyle(.wheel)
-                .frame(height: 120)
+                .frame(height: Sizing.pickerHeight)
             }
 
             if let error = viewModel.validationError {

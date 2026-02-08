@@ -5,7 +5,7 @@ struct KeyTimeSelectionView: View {
     let containerWidth: CGFloat
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: Spacing.small) {
             Text("KeyTime Selection")
                 .font(.headline)
                 .foregroundStyle(.white)
@@ -23,16 +23,16 @@ struct KeyTimeSelectionView: View {
                 let trackWidth = geometry.size.width
                 ZStack(alignment: .leading) {
                     // Track line
-                    RoundedRectangle(cornerRadius: 2)
+                    RoundedRectangle(cornerRadius: CornerRadius.small)
                         .fill(Color.gray.opacity(0.4))
-                        .frame(height: 4)
+                        .frame(height: Sizing.trackHeight)
 
                     // Selection range indicator
                     let rangeWidth = trackWidth * CGFloat((viewModel.selectionEndPercentage - viewModel.selectionStartPercentage) / 100.0)
                     let rangeOffset = trackWidth * CGFloat(viewModel.selectionStartPercentage / 100.0)
-                    RoundedRectangle(cornerRadius: 2)
+                    RoundedRectangle(cornerRadius: CornerRadius.small)
                         .fill(Color.selectionBorderStart)
-                        .frame(width: rangeWidth, height: 4)
+                        .frame(width: rangeWidth, height: Sizing.trackHeight)
                         .offset(x: rangeOffset)
 
                     // Dots
@@ -40,19 +40,19 @@ struct KeyTimeSelectionView: View {
                         let isSelected = viewModel.selectedKeyTimeIndex == index
                         Circle()
                             .fill(isSelected ? Color.keyTimeSelected : Color.keyTimeDefault)
-                            .frame(width: 20, height: 20)
-                            .offset(x: trackWidth * CGFloat(percentage / 100.0) - 10)
+                            .frame(width: Sizing.keyTimeDot, height: Sizing.keyTimeDot)
+                            .offset(x: trackWidth * CGFloat(percentage / 100.0) - Sizing.keyTimeDot / 2)
                             .onTapGesture {
                                 viewModel.selectKeyTime(at: index, containerWidth: containerWidth)
                             }
                     }
                 }
-                .frame(height: 20)
+                .frame(height: Sizing.keyTimeDot)
             }
-            .frame(height: 20)
+            .frame(height: Sizing.keyTimeDot)
         }
         .padding()
         .background(Color.gray.opacity(0.2))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
+        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.extraLarge))
     }
 }

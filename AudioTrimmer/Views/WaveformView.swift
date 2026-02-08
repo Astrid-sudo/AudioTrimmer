@@ -32,7 +32,7 @@ struct WaveformView: View {
             // Selection window border frame (on top)
             selectionWindowFrame
         }
-        .frame(width: containerWidth, height: 80)
+        .frame(width: containerWidth, height: Sizing.waveformHeight)
         .clipped()
         .contentShape(Rectangle())
         .gesture(
@@ -58,9 +58,9 @@ struct WaveformView: View {
                 let isInsideWindow = barX >= viewModel.waveformOffset
                     && barX < viewModel.waveformOffset + windowWidth
 
-                RoundedRectangle(cornerRadius: 1)
+                RoundedRectangle(cornerRadius: CornerRadius.minimal)
                     .fill(isInsideWindow ? Color.waveformActive : Color.waveformInactive)
-                    .frame(width: viewModel.barWidth, height: 60 * sample)
+                    .frame(width: viewModel.barWidth, height: Sizing.waveformBarMaxHeight * sample)
             }
         }
     }
@@ -70,23 +70,23 @@ struct WaveformView: View {
     private var selectionWindowBackground: some View {
         ZStack(alignment: .leading) {
             // Base background
-            RoundedRectangle(cornerRadius: 4)
+            RoundedRectangle(cornerRadius: CornerRadius.medium)
                 .fill(Color.white.opacity(0.05))
 
             // Playback progress fill (left to right)
-            RoundedRectangle(cornerRadius: 4)
+            RoundedRectangle(cornerRadius: CornerRadius.medium)
                 .fill(Color.playbackCurrent.opacity(0.25))
                 .frame(width: windowWidth * playbackProgress)
         }
-        .frame(width: windowWidth, height: 80)
+        .frame(width: windowWidth, height: Sizing.waveformHeight)
     }
 
     // MARK: - Selection Window Frame (border + icons)
 
     private var selectionWindowFrame: some View {
         let isOnKeyTime = viewModel.isOnKeyTime
-        return RoundedRectangle(cornerRadius: 4)
-            .strokeBorder(isOnKeyTime ? Color.selectionBorderStart : Color.gray, lineWidth: 3)
-            .frame(width: windowWidth, height: 80)
+        return RoundedRectangle(cornerRadius: CornerRadius.medium)
+            .strokeBorder(isOnKeyTime ? Color.selectionBorderStart : Color.gray, lineWidth: Sizing.selectionWindowBorder)
+            .frame(width: windowWidth, height: Sizing.waveformHeight)
     }
 }

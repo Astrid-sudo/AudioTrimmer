@@ -9,10 +9,10 @@ struct AudioTrimmerView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let containerWidth = geometry.size.width - 64 // outer padding (16×2) + inner padding (16×2)
+            let containerWidth = geometry.size.width - Spacing.medium * 4
 
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: Spacing.large) {
                     KeyTimeSelectionView(
                         viewModel: viewModel,
                         containerWidth: containerWidth
@@ -23,8 +23,8 @@ struct AudioTrimmerView: View {
                         containerWidth: containerWidth
                     )
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
+                .padding(.horizontal, Spacing.medium)
+                .padding(.top, Spacing.medium)
             }
         }
         .navigationTitle("Audio Trimmer")
