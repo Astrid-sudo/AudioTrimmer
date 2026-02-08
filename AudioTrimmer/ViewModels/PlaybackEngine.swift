@@ -5,50 +5,44 @@ final class PlaybackEngine {
     var currentTime: TimeInterval = 0
     var isPlaying: Bool = false
 
-    @ObservationIgnored private var timer: Timer?
+    @ObservationIgnored private var playbackTask: Task<Void, Never>?
     @ObservationIgnored private let tickInterval: TimeInterval = 0.05
-    @ObservationIgnored private var selectionBounds: () -> (start: TimeInterval, end: TimeInterval)
 
-    init(selectionBounds: @escaping () -> (start: TimeInterval, end: TimeInterval)) {
-        self.selectionBounds = selectionBounds
-    }
-
-    func updateBounds(_ bounds: @escaping () -> (start: TimeInterval, end: TimeInterval)) {
-        self.selectionBounds = bounds
-    }
-
-    func play() {
+    func play(startTime: TimeInterval, endTime: TimeInterval) {
         guard !isPlaying else { return }
         isPlaying = true
-        timer = Timer.scheduledTimer(withTimeInterval: tickInterval, repeats: true) { [weak self] _ in
-            self?.tick()
+        playbackTask = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .milliseconds(50))
+                guard let self, !Task.isCancelled else { break }
+                self.tick(startTime: startTime, endTime: endTime)
+            }
         }
     }
 
     func pause() {
         isPlaying = false
-        timer?.invalidate()
-        timer = nil
+        playbackTask?.cancel()
+        playbackTask = nil
     }
 
-    func reset() {
+    func reset(to time: TimeInterval) {
         pause()
-        currentTime = selectionBounds().start
+        currentTime = time
     }
 
-    func togglePlayPause() {
-        isPlaying ? pause() : play()
+    func togglePlayPause(startTime: TimeInterval, endTime: TimeInterval) {
+        isPlaying ? pause() : play(startTime: startTime, endTime: endTime)
     }
 
-    func syncToSelection() {
-        currentTime = selectionBounds().start
+    func syncToSelection(startTime: TimeInterval) {
+        currentTime = startTime
     }
 
-    private func tick() {
-        let bounds = selectionBounds()
+    private func tick(startTime: TimeInterval, endTime: TimeInterval) {
         currentTime += tickInterval
-        if currentTime >= bounds.end {
-            currentTime = bounds.start
+        if currentTime >= endTime {
+            currentTime = startTime
         }
     }
 }

@@ -21,17 +21,8 @@ final class AudioTrimmerViewModel {
         self.waveformLayout = WaveformLayout(
             samples: (0..<300).map { _ in CGFloat.random(in: 0.1...1.0) }
         )
-
-        let playbackEngine = PlaybackEngine(selectionBounds: { (.zero, .zero) })
-        self.playback = playbackEngine
-
-        // Re-bind selectionBounds now that self is available
-        let vm = self
-        playbackEngine.updateBounds { [weak vm] in
-            guard let vm else { return (0, 0) }
-            return (vm.selectionStartTime, vm.selectionEndTime)
-        }
-        playback.syncToSelection()
+        self.playback = PlaybackEngine()
+        playback.syncToSelection(startTime: selectionStartTime)
     }
 
     // MARK: - Forwarded: Waveform Layout
@@ -54,9 +45,11 @@ final class AudioTrimmerViewModel {
     var currentTime: TimeInterval { playback.currentTime }
     var isPlaying: Bool { playback.isPlaying }
 
-    func togglePlayPause() { playback.togglePlayPause() }
+    func togglePlayPause() {
+        playback.togglePlayPause(startTime: selectionStartTime, endTime: selectionEndTime)
+    }
 
-    func reset() { playback.reset() }
+    func reset() { playback.reset(to: selectionStartTime) }
 
     // MARK: - Computed: Selection as Percentage
 
@@ -112,14 +105,14 @@ final class AudioTrimmerViewModel {
         let newOffset = dragStartOffset - translation
         waveformOffset = clampOffset(newOffset, containerWidth: containerWidth)
         selectedKeyTimeIndex = findMatchingKeyTimeIndex()
-        playback.syncToSelection()
+        playback.syncToSelection(startTime: selectionStartTime)
     }
 
     func onDragEnded(containerWidth: CGFloat) {
         dragStartOffset = waveformOffset
         if wasPlayingBeforeDrag {
             wasPlayingBeforeDrag = false
-            playback.play()
+            playback.play(startTime: selectionStartTime, endTime: selectionEndTime)
         }
     }
 
@@ -146,8 +139,8 @@ final class AudioTrimmerViewModel {
         let targetOffset = CGFloat(percentage / 100.0) * totalWaveformWidth
         waveformOffset = clampOffset(targetOffset, containerWidth: containerWidth)
         dragStartOffset = waveformOffset
-        playback.syncToSelection()
+        playback.syncToSelection(startTime: selectionStartTime)
 
-        if wasPlaying { playback.play() }
+        if wasPlaying { playback.play(startTime: selectionStartTime, endTime: selectionEndTime) }
     }
 }
