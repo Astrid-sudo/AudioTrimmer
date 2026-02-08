@@ -22,27 +22,17 @@ struct MusicTimelineView: View {
 
             // Play / Reset buttons
             HStack(spacing: Spacing.medium) {
-                Button {
-                    viewModel.togglePlayPause()
-                } label: {
-                    Text(viewModel.isPlaying ? "Pause" : "Play")
-                        .fontWeight(.semibold)
-                        .frame(width: Sizing.buttonWidth, height: Sizing.buttonHeight)
-                        .background(Color.buttonPlay)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.large))
-                }
+                ActionButton(
+                    title: viewModel.isPlaying ? "Pause" : "Play",
+                    color: .buttonPlay,
+                    action: viewModel.togglePlayPause
+                )
 
-                Button {
-                    viewModel.reset()
-                } label: {
-                    Text("Reset")
-                        .fontWeight(.semibold)
-                        .frame(width: Sizing.buttonWidth, height: Sizing.buttonHeight)
-                        .background(Color.buttonReset)
-                        .foregroundStyle(.white)
-                        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.large))
-                }
+                ActionButton(
+                    title: "Reset",
+                    color: .buttonReset,
+                    action: viewModel.reset
+                )
             }
         }
         .padding()
