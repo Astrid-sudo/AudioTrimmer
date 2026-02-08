@@ -6,8 +6,19 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXContainerItemProxy section */
+		00E988782F388AF10098A4DA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 00E988222F37158D0098A4DA /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00E988292F37158D0098A4DA;
+			remoteInfo = AudioTrimmer;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		00E9882A2F37158D0098A4DA /* AudioTrimmer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = AudioTrimmer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		00E988742F388AF10098A4DA /* AudioTrimmerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AudioTrimmerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +27,22 @@
 			path = AudioTrimmer;
 			sourceTree = "<group>";
 		};
+		00E988752F388AF10098A4DA /* AudioTrimmerTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = AudioTrimmerTests;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		00E988272F37158D0098A4DA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00E988712F388AF10098A4DA /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -33,6 +56,7 @@
 			isa = PBXGroup;
 			children = (
 				00E9882C2F37158D0098A4DA /* AudioTrimmer */,
+				00E988752F388AF10098A4DA /* AudioTrimmerTests */,
 				00E9882B2F37158D0098A4DA /* Products */,
 			);
 			sourceTree = "<group>";
@@ -41,6 +65,7 @@
 			isa = PBXGroup;
 			children = (
 				00E9882A2F37158D0098A4DA /* AudioTrimmer.app */,
+				00E988742F388AF10098A4DA /* AudioTrimmerTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -70,6 +95,29 @@
 			productReference = 00E9882A2F37158D0098A4DA /* AudioTrimmer.app */;
 			productType = "com.apple.product-type.application";
 		};
+		00E988732F388AF10098A4DA /* AudioTrimmerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 00E9887A2F388AF10098A4DA /* Build configuration list for PBXNativeTarget "AudioTrimmerTests" */;
+			buildPhases = (
+				00E988702F388AF10098A4DA /* Sources */,
+				00E988712F388AF10098A4DA /* Frameworks */,
+				00E988722F388AF10098A4DA /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				00E988792F388AF10098A4DA /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				00E988752F388AF10098A4DA /* AudioTrimmerTests */,
+			);
+			name = AudioTrimmerTests;
+			packageProductDependencies = (
+			);
+			productName = AudioTrimmerTests;
+			productReference = 00E988742F388AF10098A4DA /* AudioTrimmerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -82,6 +130,10 @@
 				TargetAttributes = {
 					00E988292F37158D0098A4DA = {
 						CreatedOnToolsVersion = 26.1;
+					};
+					00E988732F388AF10098A4DA = {
+						CreatedOnToolsVersion = 26.1;
+						TestTargetID = 00E988292F37158D0098A4DA;
 					};
 				};
 			};
@@ -100,12 +152,20 @@
 			projectRoot = "";
 			targets = (
 				00E988292F37158D0098A4DA /* AudioTrimmer */,
+				00E988732F388AF10098A4DA /* AudioTrimmerTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		00E988282F37158D0098A4DA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		00E988722F388AF10098A4DA /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -122,7 +182,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		00E988702F388AF10098A4DA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		00E988792F388AF10098A4DA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 00E988292F37158D0098A4DA /* AudioTrimmer */;
+			targetProxy = 00E988782F388AF10098A4DA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		00E988332F37158F0098A4DA /* Debug */ = {
@@ -329,6 +404,53 @@
 			};
 			name = Release;
 		};
+		00E9887B2F388AF10098A4DA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XN354JRCK2;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = astrid.AudioTrimmerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AudioTrimmer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AudioTrimmer";
+			};
+			name = Debug;
+		};
+		00E9887C2F388AF10098A4DA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = XN354JRCK2;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = astrid.AudioTrimmerTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/AudioTrimmer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AudioTrimmer";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -346,6 +468,15 @@
 			buildConfigurations = (
 				00E988362F37158F0098A4DA /* Debug */,
 				00E988372F37158F0098A4DA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		00E9887A2F388AF10098A4DA /* Build configuration list for PBXNativeTarget "AudioTrimmerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00E9887B2F388AF10098A4DA /* Debug */,
+				00E9887C2F388AF10098A4DA /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
