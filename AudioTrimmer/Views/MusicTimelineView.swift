@@ -30,7 +30,7 @@ struct MusicTimelineView: View {
                         .frame(width: 80, height: 40)
                         .background(Color.buttonPlay)
                         .foregroundStyle(.white)
-                        .cornerRadius(8)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
 
                 Button {
@@ -41,12 +41,12 @@ struct MusicTimelineView: View {
                         .frame(width: 80, height: 40)
                         .background(Color.buttonReset)
                         .foregroundStyle(.white)
-                        .cornerRadius(8)
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
                 }
             }
         }
         .padding()
         .background(Color.gray.opacity(0.2))
-        .cornerRadius(12)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }

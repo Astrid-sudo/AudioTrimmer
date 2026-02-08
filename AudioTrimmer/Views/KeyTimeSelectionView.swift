@@ -53,6 +53,6 @@ struct KeyTimeSelectionView: View {
         }
         .padding()
         .background(Color.gray.opacity(0.2))
-        .cornerRadius(12)
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 }
