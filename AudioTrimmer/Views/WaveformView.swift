@@ -86,7 +86,7 @@ struct WaveformView: View {
     private var selectionWindowFrame: some View {
         let isOnKeyTime = viewModel.isOnKeyTime
         return RoundedRectangle(cornerRadius: 4)
-            .stroke(isOnKeyTime ? Color.selectionBorderStart : Color.gray, lineWidth: 3)
+            .strokeBorder(isOnKeyTime ? Color.selectionBorderStart : Color.gray, lineWidth: 3)
             .frame(width: windowWidth, height: 80)
     }
 }
