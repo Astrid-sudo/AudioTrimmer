@@ -27,6 +27,14 @@ struct KeyTimeSelectionView: View {
                         .fill(Color.gray.opacity(0.4))
                         .frame(height: 4)
 
+                    // Selection range indicator
+                    let rangeWidth = trackWidth * CGFloat((viewModel.selectionEndPercentage - viewModel.selectionStartPercentage) / 100.0)
+                    let rangeOffset = trackWidth * CGFloat(viewModel.selectionStartPercentage / 100.0)
+                    RoundedRectangle(cornerRadius: 2)
+                        .fill(Color.selectionBorderStart)
+                        .frame(width: rangeWidth, height: 4)
+                        .offset(x: rangeOffset)
+
                     // Dots
                     ForEach(Array(viewModel.config.keyTimePercentages.enumerated()), id: \.offset) { index, percentage in
                         let isSelected = viewModel.selectedKeyTimeIndex == index
