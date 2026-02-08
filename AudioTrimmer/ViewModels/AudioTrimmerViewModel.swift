@@ -93,15 +93,25 @@ final class AudioTrimmerViewModel {
 
     // MARK: - Drag Logic
 
+    @ObservationIgnored private var wasPlayingBeforeDrag = false
+
     func onDragChanged(translation: CGFloat, containerWidth: CGFloat) {
+        if isPlaying {
+            wasPlayingBeforeDrag = true
+            pause()
+        }
         let newOffset = dragStartOffset - translation
         waveformOffset = clampOffset(newOffset, containerWidth: containerWidth)
         selectedKeyTimeIndex = nil
-        updateSelectionAfterMove()
+        currentTime = selectionStartTime
     }
 
     func onDragEnded(containerWidth: CGFloat) {
         dragStartOffset = waveformOffset
+        if wasPlayingBeforeDrag {
+            wasPlayingBeforeDrag = false
+            play()
+        }
     }
 
     private func clampOffset(_ offset: CGFloat, containerWidth: CGFloat) -> CGFloat {
