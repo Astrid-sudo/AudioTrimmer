@@ -40,7 +40,7 @@ final class AudioTrimmerViewModel {
     }
 
     func selectionWindowWidth(containerWidth: CGFloat) -> CGFloat {
-        containerWidth * config.timelineLengthPercentage / 100.0
+        containerWidth / 3
     }
 
     func maxOffset(containerWidth: CGFloat) -> CGFloat {
@@ -53,6 +53,11 @@ final class AudioTrimmerViewModel {
     var selectionStartPercentage: Double {
         guard totalWaveformWidth > 0 else { return 0 }
         return (Double(waveformOffset) / Double(totalWaveformWidth)) * 100.0
+    }
+
+    var isOnKeyTime: Bool {
+        let tolerance = 0.5
+        return config.keyTimePercentages.contains { abs($0 - selectionStartPercentage) <= tolerance }
     }
 
     var selectionEndPercentage: Double {
@@ -91,6 +96,7 @@ final class AudioTrimmerViewModel {
     func onDragChanged(translation: CGFloat, containerWidth: CGFloat) {
         let newOffset = dragStartOffset - translation
         waveformOffset = clampOffset(newOffset, containerWidth: containerWidth)
+        selectedKeyTimeIndex = nil
         updateSelectionAfterMove()
     }
 

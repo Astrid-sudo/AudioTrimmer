@@ -5,36 +5,48 @@ struct WaveformView: View {
     let containerWidth: CGFloat
 
     private var windowWidth: CGFloat {
-        viewModel.selectionWindowWidth(containerWidth: containerWidth)
+        containerWidth / 3
     }
 
     private var windowStartX: CGFloat {
         (containerWidth - windowWidth) / 2
     }
 
+    /// Playback progress within selection (0.0 to 1.0)
+    private var playbackProgress: CGFloat {
+        let duration = viewModel.selectionEndTime - viewModel.selectionStartTime
+        guard duration > 0 else { return 0 }
+        let elapsed = viewModel.currentTime - viewModel.selectionStartTime
+        return CGFloat(max(0, min(elapsed / duration, 1.0)))
+    }
+
     var body: some View {
         ZStack {
-            // Scrollable waveform layer
-            waveformBars
-                .offset(x: -viewModel.waveformOffset + windowStartX)
-                .gesture(
-                    DragGesture()
-                        .onChanged { value in
-                            viewModel.onDragChanged(
-                                translation: value.translation.width,
-                                containerWidth: containerWidth
-                            )
-                        }
-                        .onEnded { _ in
-                            viewModel.onDragEnded(containerWidth: containerWidth)
-                        }
-                )
+            // Selection window background (behind everything)
+            selectionWindowBackground
 
-            // Fixed selection window overlay
-            selectionWindowOverlay
+            // Scrollable waveform bars
+            waveformBars
+                .offset(x: (viewModel.totalWaveformWidth - windowWidth) / 2 - viewModel.waveformOffset)
+
+            // Selection window border frame (on top)
+            selectionWindowFrame
         }
         .frame(width: containerWidth, height: 80)
         .clipped()
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture()
+                .onChanged { value in
+                    viewModel.onDragChanged(
+                        translation: value.translation.width,
+                        containerWidth: containerWidth
+                    )
+                }
+                .onEnded { _ in
+                    viewModel.onDragEnded(containerWidth: containerWidth)
+                }
+        )
     }
 
     // MARK: - Waveform Bars
@@ -53,27 +65,28 @@ struct WaveformView: View {
         }
     }
 
-    // MARK: - Selection Window Overlay
+    // MARK: - Selection Window Background (with playback progress fill)
 
-    private var selectionWindowOverlay: some View {
-        HStack(spacing: 0) {
-            // Left border with KeyTime dot icon
-            VStack {
-                Circle()
-                    .fill(Color.selectionBorderStart)
-                    .frame(width: 10, height: 10)
-            }
-            .frame(width: 4, height: 80)
-            .background(Color.selectionBorderStart)
+    private var selectionWindowBackground: some View {
+        ZStack(alignment: .leading) {
+            // Base background
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color.white.opacity(0.05))
 
-            Spacer()
-
-            // Right border
-            Rectangle()
-                .fill(Color.selectionBorderEnd)
-                .frame(width: 4, height: 80)
+            // Playback progress fill (left to right)
+            RoundedRectangle(cornerRadius: 4)
+                .fill(Color.playbackCurrent.opacity(0.25))
+                .frame(width: windowWidth * playbackProgress)
         }
-        .frame(width: windowWidth)
-        .position(x: containerWidth / 2, y: 40)
+        .frame(width: windowWidth, height: 80)
+    }
+
+    // MARK: - Selection Window Frame (border + icons)
+
+    private var selectionWindowFrame: some View {
+        let isOnKeyTime = viewModel.isOnKeyTime
+        return RoundedRectangle(cornerRadius: 4)
+            .stroke(isOnKeyTime ? Color.selectionBorderStart : Color.gray, lineWidth: 3)
+            .frame(width: windowWidth, height: 80)
     }
 }
