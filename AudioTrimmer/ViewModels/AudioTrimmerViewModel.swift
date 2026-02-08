@@ -122,12 +122,6 @@ final class AudioTrimmerViewModel {
         min(max(offset, 0), maxOffset(containerWidth: containerWidth))
     }
 
-    private func updateSelectionAfterMove() {
-        if !isPlaying {
-            currentTime = selectionStartTime
-        }
-    }
-
     // MARK: - Playback Logic
 
     private let tickInterval: TimeInterval = 0.05

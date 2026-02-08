@@ -28,7 +28,6 @@ struct AudioTrimmerView: View {
             }
         }
         .navigationTitle("Audio Trimmer")
-        .preferredColorScheme(.dark)
     }
 }
 
