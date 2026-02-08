@@ -166,15 +166,18 @@ final class AudioTrimmerViewModel {
 
     func selectKeyTime(at index: Int, containerWidth: CGFloat) {
         guard index >= 0, index < config.keyTimePercentages.count else { return }
+
+        let wasPlaying = isPlaying
+        if wasPlaying { pause() }
+
         selectedKeyTimeIndex = index
 
         let percentage = config.keyTimePercentages[index]
         let targetOffset = CGFloat(percentage / 100.0) * totalWaveformWidth
         waveformOffset = clampOffset(targetOffset, containerWidth: containerWidth)
         dragStartOffset = waveformOffset
+        currentTime = selectionStartTime
 
-        if !isPlaying {
-            currentTime = selectionStartTime
-        }
+        if wasPlaying { play() }
     }
 }
