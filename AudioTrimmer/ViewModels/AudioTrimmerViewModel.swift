@@ -2,10 +2,11 @@ import Foundation
 
 @Observable
 final class AudioTrimmerViewModel {
-    // MARK: - Config (immutable)
+    // MARK: - Dependencies
 
     @ObservationIgnored let config: AudioTrimmerConfig
-    @ObservationIgnored let waveformSamples: [CGFloat]
+    @ObservationIgnored let waveformLayout: WaveformLayout
+    let playback: PlaybackEngine
 
     // MARK: - Selection State
 
@@ -13,40 +14,49 @@ final class AudioTrimmerViewModel {
     var dragStartOffset: CGFloat = 0
     var selectedKeyTimeIndex: Int?
 
-    // MARK: - Playback State
-
-    var currentTime: TimeInterval = 0
-    var isPlaying: Bool = false
-
-    @ObservationIgnored private var timer: Timer?
-
-    // MARK: - Layout Constants
-
-    @ObservationIgnored let barWidth: CGFloat = Sizing.waveformBarWidth
-    @ObservationIgnored let barSpacing: CGFloat = Sizing.waveformBarSpacing
-
     // MARK: - Init
 
     init(config: AudioTrimmerConfig) {
         self.config = config
-        self.waveformSamples = (0..<300).map { _ in CGFloat.random(in: 0.1...1.0) }
-        self.currentTime = selectionStartTime
+        self.waveformLayout = WaveformLayout(
+            samples: (0..<300).map { _ in CGFloat.random(in: 0.1...1.0) }
+        )
+
+        let playbackEngine = PlaybackEngine(selectionBounds: { (.zero, .zero) })
+        self.playback = playbackEngine
+
+        // Re-bind selectionBounds now that self is available
+        let vm = self
+        playbackEngine.updateBounds { [weak vm] in
+            guard let vm else { return (0, 0) }
+            return (vm.selectionStartTime, vm.selectionEndTime)
+        }
+        playback.syncToSelection()
     }
 
-    // MARK: - Computed: Waveform Geometry
+    // MARK: - Forwarded: Waveform Layout
 
-    var totalWaveformWidth: CGFloat {
-        CGFloat(waveformSamples.count) * (barWidth + barSpacing)
-    }
+    var waveformSamples: [CGFloat] { waveformLayout.samples }
+    var barWidth: CGFloat { waveformLayout.barWidth }
+    var barSpacing: CGFloat { waveformLayout.barSpacing }
+    var totalWaveformWidth: CGFloat { waveformLayout.totalWidth }
 
     func selectionWindowWidth(containerWidth: CGFloat) -> CGFloat {
-        containerWidth / 3
+        waveformLayout.selectionWindowWidth(containerWidth: containerWidth)
     }
 
     func maxOffset(containerWidth: CGFloat) -> CGFloat {
-        let windowWidth = selectionWindowWidth(containerWidth: containerWidth)
-        return max(totalWaveformWidth - windowWidth, 0)
+        waveformLayout.maxOffset(containerWidth: containerWidth)
     }
+
+    // MARK: - Forwarded: Playback
+
+    var currentTime: TimeInterval { playback.currentTime }
+    var isPlaying: Bool { playback.isPlaying }
+
+    func togglePlayPause() { playback.togglePlayPause() }
+
+    func reset() { playback.reset() }
 
     // MARK: - Computed: Selection as Percentage
 
@@ -55,17 +65,12 @@ final class AudioTrimmerViewModel {
         return (Double(waveformOffset) / Double(totalWaveformWidth)) * 100.0
     }
 
+    var selectionEndPercentage: Double {
+        min(selectionStartPercentage + config.timelineLengthPercentage, 100.0)
+    }
+
     var isOnKeyTime: Bool {
         selectedKeyTimeIndex != nil
-    }
-
-    private func findMatchingKeyTimeIndex() -> Int? {
-        let tolerance = 2.0
-        return config.keyTimePercentages.firstIndex { abs($0 - selectionStartPercentage) <= tolerance }
-    }
-
-    var selectionEndPercentage: Double {
-        return min(selectionStartPercentage + config.timelineLengthPercentage, 100.0)
     }
 
     // MARK: - Computed: Selection as Time
@@ -80,7 +85,7 @@ final class AudioTrimmerViewModel {
 
     var currentTimePercentage: Double {
         guard config.trackLength > 0 else { return 0 }
-        return (currentTime / config.trackLength) * 100.0
+        return (playback.currentTime / config.trackLength) * 100.0
     }
 
     // MARK: - Formatted Time Strings
@@ -93,76 +98,47 @@ final class AudioTrimmerViewModel {
 
     var selectionStartFormatted: String { formatTime(selectionStartTime) }
     var selectionEndFormatted: String { formatTime(selectionEndTime) }
-    var currentTimeFormatted: String { formatTime(currentTime) }
+    var currentTimeFormatted: String { formatTime(playback.currentTime) }
 
     // MARK: - Drag Logic
 
     @ObservationIgnored private var wasPlayingBeforeDrag = false
 
     func onDragChanged(translation: CGFloat, containerWidth: CGFloat) {
-        if isPlaying {
+        if playback.isPlaying {
             wasPlayingBeforeDrag = true
-            pause()
+            playback.pause()
         }
         let newOffset = dragStartOffset - translation
         waveformOffset = clampOffset(newOffset, containerWidth: containerWidth)
         selectedKeyTimeIndex = findMatchingKeyTimeIndex()
-        currentTime = selectionStartTime
+        playback.syncToSelection()
     }
 
     func onDragEnded(containerWidth: CGFloat) {
         dragStartOffset = waveformOffset
         if wasPlayingBeforeDrag {
             wasPlayingBeforeDrag = false
-            play()
+            playback.play()
         }
     }
 
     private func clampOffset(_ offset: CGFloat, containerWidth: CGFloat) -> CGFloat {
-        min(max(offset, 0), maxOffset(containerWidth: containerWidth))
+        min(max(offset, 0), waveformLayout.maxOffset(containerWidth: containerWidth))
     }
 
-    // MARK: - Playback Logic
+    // MARK: - KeyTime Logic
 
-    private let tickInterval: TimeInterval = 0.05
-
-    func play() {
-        guard !isPlaying else { return }
-        isPlaying = true
-        timer = Timer.scheduledTimer(withTimeInterval: tickInterval, repeats: true) { [weak self] _ in
-            self?.tick()
-        }
+    private func findMatchingKeyTimeIndex() -> Int? {
+        let tolerance = 2.0
+        return config.keyTimePercentages.firstIndex { abs($0 - selectionStartPercentage) <= tolerance }
     }
-
-    func pause() {
-        isPlaying = false
-        timer?.invalidate()
-        timer = nil
-    }
-
-    func reset() {
-        pause()
-        currentTime = selectionStartTime
-    }
-
-    func togglePlayPause() {
-        isPlaying ? pause() : play()
-    }
-
-    private func tick() {
-        currentTime += tickInterval
-        if currentTime >= selectionEndTime {
-            currentTime = selectionStartTime
-        }
-    }
-
-    // MARK: - KeyTime Tap Logic
 
     func selectKeyTime(at index: Int, containerWidth: CGFloat) {
         guard index >= 0, index < config.keyTimePercentages.count else { return }
 
-        let wasPlaying = isPlaying
-        if wasPlaying { pause() }
+        let wasPlaying = playback.isPlaying
+        if wasPlaying { playback.pause() }
 
         selectedKeyTimeIndex = index
 
@@ -170,8 +146,8 @@ final class AudioTrimmerViewModel {
         let targetOffset = CGFloat(percentage / 100.0) * totalWaveformWidth
         waveformOffset = clampOffset(targetOffset, containerWidth: containerWidth)
         dragStartOffset = waveformOffset
-        currentTime = selectionStartTime
+        playback.syncToSelection()
 
-        if wasPlaying { play() }
+        if wasPlaying { playback.play() }
     }
 }
