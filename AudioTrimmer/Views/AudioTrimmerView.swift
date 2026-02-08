@@ -9,7 +9,7 @@ struct AudioTrimmerView: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let containerWidth = geometry.size.width - Spacing.medium * 4
+            let containerWidth = max(geometry.size.width - Spacing.medium * 4, 0)
 
             ScrollView {
                 VStack(spacing: Spacing.large) {
