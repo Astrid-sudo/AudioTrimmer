@@ -1,21 +1,13 @@
-//
-//  ContentView.swift
-//  AudioTrimmer
-//
-//  Created by Astrid on 2026/2/7.
-//
-
 import SwiftUI
 
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationStack {
+            Text("Settings Placeholder")
+                .navigationDestination(for: AudioTrimmerConfig.self) { config in
+                    Text("Trimmer Placeholder")
+                }
         }
-        .padding()
     }
 }
 
