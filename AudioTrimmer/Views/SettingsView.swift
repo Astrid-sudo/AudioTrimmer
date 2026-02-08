@@ -1,8 +1,9 @@
 import SwiftUI
 
 struct SettingsView: View {
+    let onOpenTrimmer: (AudioTrimmerConfig) -> Void
+
     @State private var viewModel = SettingsViewModel()
-    @State private var trimmerConfig: AudioTrimmerConfig?
     @FocusState private var trackLengthFocused: Bool
 
     var body: some View {
@@ -78,7 +79,9 @@ struct SettingsView: View {
 
             Section {
                 Button {
-                    trimmerConfig = viewModel.buildConfig()
+                    if let config = viewModel.buildConfig() {
+                        onOpenTrimmer(config)
+                    }
                 } label: {
                     Text("Open Trimmer")
                         .frame(maxWidth: .infinity)
@@ -87,14 +90,11 @@ struct SettingsView: View {
             }
         }
         .navigationTitle("Settings")
-        .navigationDestination(item: $trimmerConfig) { config in
-            AudioTrimmerView(config: config)
-        }
     }
 }
 
 #Preview {
     NavigationStack {
-        SettingsView()
+        SettingsView(onOpenTrimmer: { _ in })
     }
 }
