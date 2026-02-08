@@ -40,7 +40,7 @@ struct SettingsView: View {
         }
         .navigationTitle("Settings")
         .navigationDestination(item: $trimmerConfig) { config in
-            Text("Trimmer Placeholder for \(Int(config.trackLength))s track")
+            AudioTrimmerView(config: config)
         }
     }
 }
