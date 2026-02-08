@@ -56,8 +56,12 @@ final class AudioTrimmerViewModel {
     }
 
     var isOnKeyTime: Bool {
-        let tolerance = 0.5
-        return config.keyTimePercentages.contains { abs($0 - selectionStartPercentage) <= tolerance }
+        selectedKeyTimeIndex != nil
+    }
+
+    private func findMatchingKeyTimeIndex() -> Int? {
+        let tolerance = 2.0
+        return config.keyTimePercentages.firstIndex { abs($0 - selectionStartPercentage) <= tolerance }
     }
 
     var selectionEndPercentage: Double {
@@ -102,7 +106,7 @@ final class AudioTrimmerViewModel {
         }
         let newOffset = dragStartOffset - translation
         waveformOffset = clampOffset(newOffset, containerWidth: containerWidth)
-        selectedKeyTimeIndex = nil
+        selectedKeyTimeIndex = findMatchingKeyTimeIndex()
         currentTime = selectionStartTime
     }
 
