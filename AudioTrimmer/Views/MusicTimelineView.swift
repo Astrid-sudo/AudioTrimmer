@@ -1,8 +1,13 @@
 import SwiftUI
 
-struct MusicTimelineView: View {
-    let viewModel: AudioTrimmerViewModel
-    let containerWidth: CGFloat
+struct MusicTimelineView<WaveformContent: View>: View {
+    let selectionStartFormatted: String
+    let selectionEndFormatted: String
+    let currentTimeFormatted: String
+    let isPlaying: Bool
+    let onTogglePlayPause: () -> Void
+    let onReset: () -> Void
+    @ViewBuilder let waveform: WaveformContent
 
     var body: some View {
         VStack(spacing: Spacing.small) {
@@ -10,28 +15,28 @@ struct MusicTimelineView: View {
                 .font(.headline)
                 .foregroundStyle(.white)
 
-            Text("Selected: \(viewModel.selectionStartFormatted) → \(viewModel.selectionEndFormatted)")
+            Text("Selected: \(selectionStartFormatted) → \(selectionEndFormatted)")
                 .font(.subheadline)
                 .foregroundStyle(.white)
 
-            Text("Current: \(viewModel.currentTimeFormatted)")
+            Text("Current: \(currentTimeFormatted)")
                 .font(.subheadline)
                 .foregroundStyle(Color.playbackCurrent)
 
-            WaveformView(viewModel: viewModel, containerWidth: containerWidth)
+            waveform
 
             // Play / Reset buttons
             HStack(spacing: Spacing.medium) {
                 ActionButton(
-                    title: viewModel.isPlaying ? "Pause" : "Play",
+                    title: isPlaying ? "Pause" : "Play",
                     color: .buttonPlay,
-                    action: viewModel.togglePlayPause
+                    action: onTogglePlayPause
                 )
 
                 ActionButton(
                     title: "Reset",
                     color: .buttonReset,
-                    action: viewModel.reset
+                    action: onReset
                 )
             }
         }
@@ -39,4 +44,21 @@ struct MusicTimelineView: View {
         .background(Color.gray.opacity(0.2))
         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.extraLarge))
     }
+}
+
+#Preview {
+    MusicTimelineView(
+        selectionStartFormatted: "0:00",
+        selectionEndFormatted: "0:12",
+        currentTimeFormatted: "0:05",
+        isPlaying: false,
+        onTogglePlayPause: {},
+        onReset: {}
+    ) {
+        // Placeholder waveform for preview
+        RoundedRectangle(cornerRadius: CornerRadius.medium)
+            .fill(Color.gray.opacity(0.3))
+            .frame(height: Sizing.waveformHeight)
+    }
+    .preferredColorScheme(.dark)
 }

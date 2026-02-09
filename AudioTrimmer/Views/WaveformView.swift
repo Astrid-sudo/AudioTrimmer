@@ -1,8 +1,10 @@
 import SwiftUI
 
 struct WaveformView: View {
-    let viewModel: AudioTrimmerViewModel
+    let state: WaveformState
     let containerWidth: CGFloat
+    let onDragChanged: (CGFloat) -> Void
+    let onDragEnded: () -> Void
 
     private var windowWidth: CGFloat {
         containerWidth / 3
@@ -14,9 +16,9 @@ struct WaveformView: View {
 
     /// Playback progress within selection (0.0 to 1.0)
     private var playbackProgress: CGFloat {
-        let duration = viewModel.selectionEndTime - viewModel.selectionStartTime
+        let duration = state.selectionEndTime - state.selectionStartTime
         guard duration > 0 else { return 0 }
-        let elapsed = viewModel.currentTime - viewModel.selectionStartTime
+        let elapsed = state.currentTime - state.selectionStartTime
         return CGFloat(max(0, min(elapsed / duration, 1.0)))
     }
 
@@ -27,7 +29,7 @@ struct WaveformView: View {
 
             // Scrollable waveform bars
             waveformBars
-                .offset(x: (viewModel.totalWaveformWidth - windowWidth) / 2 - viewModel.waveformOffset)
+                .offset(x: (state.totalWidth - windowWidth) / 2 - state.offset)
 
             // Selection window border frame (on top)
             selectionWindowFrame
@@ -38,13 +40,10 @@ struct WaveformView: View {
         .gesture(
             DragGesture()
                 .onChanged { value in
-                    viewModel.onDragChanged(
-                        translation: value.translation.width,
-                        containerWidth: containerWidth
-                    )
+                    onDragChanged(value.translation.width)
                 }
                 .onEnded { _ in
-                    viewModel.onDragEnded(containerWidth: containerWidth)
+                    onDragEnded()
                 }
         )
     }
@@ -52,15 +51,15 @@ struct WaveformView: View {
     // MARK: - Waveform Bars
 
     private var waveformBars: some View {
-        HStack(alignment: .center, spacing: viewModel.barSpacing) {
-            ForEach(Array(viewModel.waveformSamples.enumerated()), id: \.offset) { index, sample in
-                let barX = CGFloat(index) * (viewModel.barWidth + viewModel.barSpacing)
-                let isInsideWindow = barX >= viewModel.waveformOffset
-                    && barX < viewModel.waveformOffset + windowWidth
+        HStack(alignment: .center, spacing: state.barSpacing) {
+            ForEach(Array(state.samples.enumerated()), id: \.offset) { index, sample in
+                let barX = CGFloat(index) * (state.barWidth + state.barSpacing)
+                let isInsideWindow = barX >= state.offset
+                    && barX < state.offset + windowWidth
 
                 RoundedRectangle(cornerRadius: CornerRadius.minimal)
                     .fill(isInsideWindow ? Color.waveformActive : Color.waveformInactive)
-                    .frame(width: viewModel.barWidth, height: Sizing.waveformBarMaxHeight * sample)
+                    .frame(width: state.barWidth, height: Sizing.waveformBarMaxHeight * sample)
             }
         }
     }
@@ -84,9 +83,28 @@ struct WaveformView: View {
     // MARK: - Selection Window Frame (border + icons)
 
     private var selectionWindowFrame: some View {
-        let isOnKeyTime = viewModel.isOnKeyTime
-        return RoundedRectangle(cornerRadius: CornerRadius.medium)
-            .strokeBorder(isOnKeyTime ? Color.selectionBorderStart : Color.gray, lineWidth: Sizing.selectionWindowBorder)
+        RoundedRectangle(cornerRadius: CornerRadius.medium)
+            .strokeBorder(state.isOnKeyTime ? Color.selectionBorderStart : Color.gray, lineWidth: Sizing.selectionWindowBorder)
             .frame(width: windowWidth, height: Sizing.waveformHeight)
     }
+}
+
+#Preview {
+    WaveformView(
+        state: WaveformState(
+            samples: (0..<300).map { _ in CGFloat.random(in: 0.1...1.0) },
+            barWidth: Sizing.waveformBarWidth,
+            barSpacing: Sizing.waveformBarSpacing,
+            totalWidth: 300 * (Sizing.waveformBarWidth + Sizing.waveformBarSpacing),
+            offset: 0,
+            selectionStartTime: 0,
+            selectionEndTime: 12,
+            currentTime: 5,
+            isOnKeyTime: false
+        ),
+        containerWidth: 350,
+        onDragChanged: { _ in },
+        onDragEnded: {}
+    )
+    .preferredColorScheme(.dark)
 }

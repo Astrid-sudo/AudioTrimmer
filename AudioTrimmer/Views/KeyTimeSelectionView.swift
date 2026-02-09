@@ -1,8 +1,12 @@
 import SwiftUI
 
 struct KeyTimeSelectionView: View {
-    let viewModel: AudioTrimmerViewModel
-    let containerWidth: CGFloat
+    let selectionStartPercentage: Double
+    let selectionEndPercentage: Double
+    let currentTimePercentage: Double
+    let selectedKeyTimeIndex: Int?
+    let keyTimePercentages: [Double]
+    let onSelectKeyTime: (Int) -> Void
 
     var body: some View {
         VStack(spacing: Spacing.small) {
@@ -10,11 +14,11 @@ struct KeyTimeSelectionView: View {
                 .font(.headline)
                 .foregroundStyle(.white)
 
-            Text("Selection: \(viewModel.selectionStartPercentage, specifier: "%.1f")% - \(viewModel.selectionEndPercentage, specifier: "%.1f")%")
+            Text("Selection: \(selectionStartPercentage, specifier: "%.1f")% - \(selectionEndPercentage, specifier: "%.1f")%")
                 .font(.subheadline)
                 .foregroundStyle(.white)
 
-            Text("Current: \(viewModel.currentTimePercentage, specifier: "%.1f")%")
+            Text("Current: \(currentTimePercentage, specifier: "%.1f")%")
                 .font(.subheadline)
                 .foregroundStyle(Color.playbackCurrent)
 
@@ -28,22 +32,22 @@ struct KeyTimeSelectionView: View {
                         .frame(height: Sizing.trackHeight)
 
                     // Selection range indicator
-                    let rangeWidth = trackWidth * CGFloat((viewModel.selectionEndPercentage - viewModel.selectionStartPercentage) / 100.0)
-                    let rangeOffset = trackWidth * CGFloat(viewModel.selectionStartPercentage / 100.0)
+                    let rangeWidth = trackWidth * CGFloat((selectionEndPercentage - selectionStartPercentage) / 100.0)
+                    let rangeOffset = trackWidth * CGFloat(selectionStartPercentage / 100.0)
                     RoundedRectangle(cornerRadius: CornerRadius.small)
                         .fill(Color.selectionBorderStart)
                         .frame(width: rangeWidth, height: Sizing.trackHeight)
                         .offset(x: rangeOffset)
 
                     // Dots
-                    ForEach(Array(viewModel.config.keyTimePercentages.enumerated()), id: \.offset) { index, percentage in
-                        let isSelected = viewModel.selectedKeyTimeIndex == index
+                    ForEach(Array(keyTimePercentages.enumerated()), id: \.offset) { index, percentage in
+                        let isSelected = selectedKeyTimeIndex == index
                         Circle()
                             .fill(isSelected ? Color.keyTimeSelected : Color.keyTimeDefault)
                             .frame(width: Sizing.keyTimeDot, height: Sizing.keyTimeDot)
                             .offset(x: trackWidth * CGFloat(percentage / 100.0) - Sizing.keyTimeDot / 2)
                             .onTapGesture {
-                                viewModel.selectKeyTime(at: index, containerWidth: containerWidth)
+                                onSelectKeyTime(index)
                             }
                     }
                 }
@@ -55,4 +59,16 @@ struct KeyTimeSelectionView: View {
         .background(Color.gray.opacity(0.2))
         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.extraLarge))
     }
+}
+
+#Preview {
+    KeyTimeSelectionView(
+        selectionStartPercentage: 25,
+        selectionEndPercentage: 35,
+        currentTimePercentage: 30,
+        selectedKeyTimeIndex: 1,
+        keyTimePercentages: [10, 25, 50, 75, 90],
+        onSelectKeyTime: { _ in }
+    )
+    .preferredColorScheme(.dark)
 }
