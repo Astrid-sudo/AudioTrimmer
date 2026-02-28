@@ -138,9 +138,10 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
 
     // MARK: - KeyTime Logic
 
+    private let keyTimeMatchTolerance = 2.0
+
     private func findMatchingKeyTimeIndex() -> Int? {
-        let tolerance = 2.0
-        return config.keyTimePercentages.firstIndex { abs($0 - selectionStartPercentage) <= tolerance }
+        config.keyTimePercentages.firstIndex { abs($0 - selectionStartPercentage) <= keyTimeMatchTolerance }
     }
 
     func selectKeyTime(at index: Int, containerWidth: CGFloat) {

@@ -96,7 +96,7 @@ struct WaveformView: View {
 
     private var selectionWindowFrame: some View {
         RoundedRectangle(cornerRadius: CornerRadius.medium)
-            .strokeBorder(state.isOnKeyTime ? Color.selectionBorderStart : Color.gray, lineWidth: Sizing.selectionWindowBorder)
+            .strokeBorder(state.isOnKeyTime ? Color.selectionBorderStart : Color.gray, lineWidth: Sizing.selectionWindowBorderWidth)
             .frame(width: windowWidth, height: Sizing.waveformHeight)
             .scaleEffect(state.isOnKeyTime ? 1.02 : 1.0)
             .animation(.spring(response: 0.3, dampingFraction: 0.65), value: state.isOnKeyTime)
