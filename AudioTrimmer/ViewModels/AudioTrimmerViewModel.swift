@@ -99,9 +99,7 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
     // MARK: - Formatted Time Strings
 
     func formatTime(_ time: TimeInterval) -> String {
-        let minutes = Int(time) / 60
-        let seconds = Int(time) % 60
-        return String(format: "%d:%02d", minutes, seconds)
+        Duration.seconds(time).formatted(.time(pattern: .minuteSecond))
     }
 
     var selectionStartFormatted: String { formatTime(selectionStartTime) }
