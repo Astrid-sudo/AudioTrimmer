@@ -8,6 +8,10 @@ final class MockPlaybackEngine: PlaybackEngineProtocol {
     @ObservationIgnored private var playbackTask: Task<Void, Never>?
     @ObservationIgnored private let tickInterval: TimeInterval = 0.05
 
+    deinit {
+        playbackTask?.cancel()
+    }
+
     func play(startTime: TimeInterval, endTime: TimeInterval) {
         guard !isPlaying else { return }
         isPlaying = true
