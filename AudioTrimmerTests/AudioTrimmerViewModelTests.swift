@@ -89,6 +89,68 @@ struct AudioTrimmerViewModelTests {
         #expect(vm.currentTime == expectedStart)
     }
 
+    // MARK: - Max Offset / Boundary Correctness
+
+    @Test(arguments: [
+        ("iPhone-like", CGFloat(311)),
+        ("iPad-like",   CGFloat(960)),
+    ])
+    func atMaxOffset_selectionShouldReach100AndKeepFullWidth(label: String, containerWidth: CGFloat) {
+        let timelineLengthPercentage = 10.0
+        let vm = AudioTrimmerViewModel(config: AudioTrimmerConfig(
+            trackLength: 120,
+            keyTimePercentages: [50],
+            timelineLengthPercentage: timelineLengthPercentage
+        ))
+        vm.updateContainerWidth(containerWidth)
+
+        vm.onDragChanged(translation: -vm.totalWaveformWidth * 2, containerWidth: containerWidth)
+
+        #expect(vm.selectionEndPercentage <= 100.0)
+        let windowWidth = vm.selectionEndPercentage - vm.selectionStartPercentage
+        #expect(abs(windowWidth - timelineLengthPercentage) < 0.5,
+                "[\(label)] window should be ~\(timelineLengthPercentage)% but got \(windowWidth)%")
+    }
+
+    @Test(arguments: [
+        ("iPhone-like", CGFloat(311)),
+        ("iPad-like",   CGFloat(960)),
+    ])
+    func windowWidthRatio_shouldMatchTimelineLengthPercentage(label: String, containerWidth: CGFloat) {
+        let timelineLengthPercentage = 10.0
+        let vm = AudioTrimmerViewModel(config: AudioTrimmerConfig(
+            trackLength: 120,
+            keyTimePercentages: [],
+            timelineLengthPercentage: timelineLengthPercentage
+        ))
+        vm.updateContainerWidth(containerWidth)
+
+        let windowWidth = containerWidth / 3
+        guard vm.totalWaveformWidth > 0 else { return }
+        let ratio = Double(windowWidth / vm.totalWaveformWidth) * 100.0
+
+        #expect(abs(ratio - timelineLengthPercentage) < 0.5,
+                "[\(label)] windowWidth/totalWidth should be ~\(timelineLengthPercentage)% but got \(ratio)%")
+    }
+
+    @Test func atMaxOffset_selectionStartTime_shouldDisplayCorrectSeconds() {
+        let trackLength = 120.0
+        let timelineLengthPercentage = 10.0
+        let iPhoneContainerWidth: CGFloat = 311
+        let vm = AudioTrimmerViewModel(config: AudioTrimmerConfig(
+            trackLength: trackLength,
+            keyTimePercentages: [],
+            timelineLengthPercentage: timelineLengthPercentage
+        ))
+        vm.updateContainerWidth(iPhoneContainerWidth)
+
+        vm.onDragChanged(translation: -vm.totalWaveformWidth * 2, containerWidth: iPhoneContainerWidth)
+
+        let expectedStartTime = trackLength * (1.0 - timelineLengthPercentage / 100.0)
+        #expect(abs(vm.selectionStartTime - expectedStartTime) < 1.0,
+                "selectionStartTime should be ~\(expectedStartTime)s but got \(vm.selectionStartTime)s")
+    }
+
     // MARK: - Format Time
 
     @Test(arguments: zip(
