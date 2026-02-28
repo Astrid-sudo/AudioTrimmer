@@ -1,16 +1,47 @@
 import SwiftUI
+import UIKit
+
+// MARK: - Adaptive Color Initializer
+
+extension Color {
+    /// Creates a color that resolves to `light` or `dark` based on the current color scheme.
+    init(light: Color, dark: Color) {
+        self.init(uiColor: UIColor(dynamicProvider: { traits in
+            traits.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
+        }))
+    }
+}
+
+// MARK: - Palette
+
+enum Palette {
+    /// #495867
+    static let blueSlate    = Color(red: 0.286, green: 0.345, blue: 0.404)
+    /// #577399
+    static let glaucous     = Color(red: 0.341, green: 0.451, blue: 0.600)
+    /// #bdd5ea
+    static let paleSky      = Color(red: 0.741, green: 0.835, blue: 0.918)
+    /// #f7f7ff
+    static let ghostWhite   = Color(red: 0.969, green: 0.969, blue: 1.000)
+    /// #F5A623
+    static let warmAmber    = Color(red: 0.961, green: 0.651, blue: 0.137)
+    /// #E08416
+    static let mediumOrange = Color(red: 0.878, green: 0.518, blue: 0.086)
+}
 
 // MARK: - Color Tokens
 
 extension Color {
-    static let keyTimeDefault = Color.pink
-    static let keyTimeSelected = Color.yellow
-    static let selectionBorderStart = Color.yellow
-    static let waveformActive = Color.white
-    static let waveformInactive = Color.gray
-    static let playbackCurrent = Color.green
-    static let buttonPlay = Color.blue
-    static let buttonReset = Color.gray
+    static let keyTimeDefault       = Palette.glaucous
+    static let keyTimeSelected      = Color(light: Palette.mediumOrange, dark: Palette.warmAmber)
+    static let selectionBorderStart = Color(light: Palette.mediumOrange, dark: Palette.warmAmber)
+    static let waveformActive       = Color(light: Palette.blueSlate,    dark: Palette.paleSky)
+    static let waveformPlayed       = Color(light: Palette.blueSlate,    dark: Palette.ghostWhite)
+    static let waveformInactive     = Color(light: Palette.paleSky,      dark: Palette.glaucous)
+    static let playbackCurrent      = Color(light: Palette.mediumOrange, dark: Palette.warmAmber)
+    static let textPrimary          = Color(light: Palette.blueSlate,    dark: Palette.ghostWhite)
+    static let buttonPlay           = Color(light: Palette.blueSlate,    dark: Palette.glaucous)
+    static let buttonReset          = Color.gray
 }
 
 // MARK: - Spacing Tokens
