@@ -5,7 +5,7 @@ final class AudioTrimmerViewModel {
     // MARK: - Dependencies
 
     @ObservationIgnored let config: AudioTrimmerConfig
-    @ObservationIgnored let waveformLayout: WaveformLayout
+    private(set) var waveformLayout: WaveformLayout
     let playback: PlaybackEngine
 
     // MARK: - Selection State
@@ -18,11 +18,20 @@ final class AudioTrimmerViewModel {
 
     init(config: AudioTrimmerConfig) {
         self.config = config
-        self.waveformLayout = WaveformLayout(
-            samples: (0..<300).map { _ in CGFloat.random(in: 0.1...1.0) }
-        )
+        self.waveformLayout = WaveformLayout(containerWidth: 0, timelineLengthPercentage: config.timelineLengthPercentage)
         self.playback = PlaybackEngine()
         playback.syncToSelection(startTime: selectionStartTime)
+    }
+
+    // MARK: - Layout Update
+
+    func updateContainerWidth(_ containerWidth: CGFloat) {
+        guard containerWidth > 0, containerWidth != waveformLayout.containerWidth else { return }
+        let prevPercentage = selectionStartPercentage
+        waveformLayout = WaveformLayout(containerWidth: containerWidth, timelineLengthPercentage: config.timelineLengthPercentage)
+        let newOffset = CGFloat(prevPercentage / 100.0) * totalWaveformWidth
+        waveformOffset = clampOffset(newOffset)
+        dragStartOffset = waveformOffset
     }
 
     // MARK: - Forwarded: Waveform Layout
@@ -31,14 +40,6 @@ final class AudioTrimmerViewModel {
     var barWidth: CGFloat { waveformLayout.barWidth }
     var barSpacing: CGFloat { waveformLayout.barSpacing }
     var totalWaveformWidth: CGFloat { waveformLayout.totalWidth }
-
-    func selectionWindowWidth(containerWidth: CGFloat) -> CGFloat {
-        waveformLayout.selectionWindowWidth(containerWidth: containerWidth)
-    }
-
-    func maxOffset(containerWidth: CGFloat) -> CGFloat {
-        waveformLayout.maxOffset(containerWidth: containerWidth)
-    }
 
     // MARK: - Forwarded: Playback
 
@@ -98,12 +99,13 @@ final class AudioTrimmerViewModel {
     @ObservationIgnored private var wasPlayingBeforeDrag = false
 
     func onDragChanged(translation: CGFloat, containerWidth: CGFloat) {
+        updateContainerWidth(containerWidth)
         if playback.isPlaying {
             wasPlayingBeforeDrag = true
             playback.pause()
         }
         let newOffset = dragStartOffset - translation
-        waveformOffset = clampOffset(newOffset, containerWidth: containerWidth)
+        waveformOffset = clampOffset(newOffset)
         selectedKeyTimeIndex = findMatchingKeyTimeIndex()
         playback.syncToSelection(startTime: selectionStartTime)
     }
@@ -116,8 +118,8 @@ final class AudioTrimmerViewModel {
         }
     }
 
-    private func clampOffset(_ offset: CGFloat, containerWidth: CGFloat) -> CGFloat {
-        min(max(offset, 0), waveformLayout.maxOffset(containerWidth: containerWidth))
+    private func clampOffset(_ offset: CGFloat) -> CGFloat {
+        min(max(offset, 0), waveformLayout.maxOffset)
     }
 
     // MARK: - KeyTime Logic
@@ -129,6 +131,7 @@ final class AudioTrimmerViewModel {
 
     func selectKeyTime(at index: Int, containerWidth: CGFloat) {
         guard index >= 0, index < config.keyTimePercentages.count else { return }
+        updateContainerWidth(containerWidth)
 
         let wasPlaying = playback.isPlaying
         if wasPlaying { playback.pause() }
@@ -137,7 +140,7 @@ final class AudioTrimmerViewModel {
 
         let percentage = config.keyTimePercentages[index]
         let targetOffset = CGFloat(percentage / 100.0) * totalWaveformWidth
-        waveformOffset = clampOffset(targetOffset, containerWidth: containerWidth)
+        waveformOffset = clampOffset(targetOffset)
         dragStartOffset = waveformOffset
         playback.syncToSelection(startTime: selectionStartTime)
 

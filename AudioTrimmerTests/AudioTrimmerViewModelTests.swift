@@ -5,26 +5,29 @@ import Foundation
 @MainActor
 struct AudioTrimmerViewModelTests {
 
+    private let testContainerWidth: CGFloat = 390
+
     private func makeViewModel(
         trackLength: TimeInterval = 120,
         keyTimePercentages: [Double] = [10, 25, 50],
         timelineLengthPercentage: Double = 10
     ) -> AudioTrimmerViewModel {
-        AudioTrimmerViewModel(config: AudioTrimmerConfig(
+        let vm = AudioTrimmerViewModel(config: AudioTrimmerConfig(
             trackLength: trackLength,
             keyTimePercentages: keyTimePercentages,
             timelineLengthPercentage: timelineLengthPercentage
         ))
+        vm.updateContainerWidth(testContainerWidth)
+        return vm
     }
 
     // MARK: - Selection Percentage & Time
 
     @Test func onDragChanged_whenDraggedLeft_shouldIncreaseSelection() {
         let vm = makeViewModel(trackLength: 100, timelineLengthPercentage: 10)
-        let containerWidth = vm.totalWaveformWidth / 2
 
-        vm.onDragChanged(translation: -vm.totalWaveformWidth * 0.5, containerWidth: containerWidth)
-        vm.onDragEnded(containerWidth: containerWidth)
+        vm.onDragChanged(translation: -vm.totalWaveformWidth * 0.5, containerWidth: testContainerWidth)
+        vm.onDragEnded(containerWidth: testContainerWidth)
 
         #expect(vm.selectionStartPercentage > 0)
         #expect(vm.selectionStartTime > 0)
@@ -34,10 +37,9 @@ struct AudioTrimmerViewModelTests {
 
     @Test func selectionEndPercentage_whenDraggedPastEnd_shouldNotExceed100() {
         let vm = makeViewModel(timelineLengthPercentage: 30)
-        let containerWidth = vm.totalWaveformWidth
 
-        vm.onDragChanged(translation: -vm.totalWaveformWidth * 2, containerWidth: containerWidth)
-        vm.onDragEnded(containerWidth: containerWidth)
+        vm.onDragChanged(translation: -vm.totalWaveformWidth * 2, containerWidth: testContainerWidth)
+        vm.onDragEnded(containerWidth: testContainerWidth)
 
         #expect(vm.selectionEndPercentage <= 100.0)
     }
@@ -46,20 +48,18 @@ struct AudioTrimmerViewModelTests {
 
     @Test func isOnKeyTime_whenDraggedNearKeyTime_shouldBeTrue() {
         let vm = makeViewModel(keyTimePercentages: [50])
-        let containerWidth = vm.totalWaveformWidth
 
         let targetOffset = vm.totalWaveformWidth * 0.5
-        vm.onDragChanged(translation: -targetOffset, containerWidth: containerWidth)
+        vm.onDragChanged(translation: -targetOffset, containerWidth: testContainerWidth)
 
         #expect(vm.isOnKeyTime == true)
     }
 
     @Test func isOnKeyTime_whenDraggedAwayFromKeyTime_shouldBeFalse() {
         let vm = makeViewModel(keyTimePercentages: [50])
-        let containerWidth = vm.totalWaveformWidth
 
         let targetOffset = vm.totalWaveformWidth * 0.2
-        vm.onDragChanged(translation: -targetOffset, containerWidth: containerWidth)
+        vm.onDragChanged(translation: -targetOffset, containerWidth: testContainerWidth)
 
         #expect(vm.isOnKeyTime == false)
     }
@@ -68,9 +68,8 @@ struct AudioTrimmerViewModelTests {
 
     @Test func selectKeyTime_whenSelectingSecond_shouldJumpToCorrectPercentage() {
         let vm = makeViewModel(trackLength: 200, keyTimePercentages: [10, 50, 80])
-        let containerWidth = vm.totalWaveformWidth
 
-        vm.selectKeyTime(at: 1, containerWidth: containerWidth)
+        vm.selectKeyTime(at: 1, containerWidth: testContainerWidth)
 
         #expect(vm.selectedKeyTimeIndex == 1)
         #expect(abs(vm.selectionStartPercentage - 50.0) < 3.0)
@@ -80,10 +79,9 @@ struct AudioTrimmerViewModelTests {
 
     @Test func reset_afterDragging_shouldReturnCurrentTimeToSelectionStart() {
         let vm = makeViewModel()
-        let containerWidth = vm.totalWaveformWidth
 
-        vm.onDragChanged(translation: -vm.totalWaveformWidth * 0.3, containerWidth: containerWidth)
-        vm.onDragEnded(containerWidth: containerWidth)
+        vm.onDragChanged(translation: -vm.totalWaveformWidth * 0.3, containerWidth: testContainerWidth)
+        vm.onDragEnded(containerWidth: testContainerWidth)
         let expectedStart = vm.selectionStartTime
 
         vm.reset()

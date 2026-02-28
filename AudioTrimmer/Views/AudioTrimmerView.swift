@@ -19,6 +19,10 @@ struct AudioTrimmerView: View {
                 .padding(.horizontal, Spacing.medium)
                 .padding(.top, Spacing.medium)
             }
+            .onChange(of: containerWidth, initial: true) { _, newWidth in
+                guard newWidth > 0 else { return }
+                viewModel.updateContainerWidth(newWidth)
+            }
         }
         .navigationTitle("Audio Trimmer")
     }
