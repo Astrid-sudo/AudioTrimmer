@@ -57,17 +57,7 @@ struct AudioTrimmerView<Engine: PlaybackEngineProtocol>: View {
 
     private func waveformSection(containerWidth: CGFloat) -> some View {
         WaveformView(
-            state: WaveformState(
-                samples: viewModel.waveformSamples,
-                barWidth: viewModel.barWidth,
-                barSpacing: viewModel.barSpacing,
-                totalWidth: viewModel.totalWaveformWidth,
-                offset: viewModel.waveformOffset,
-                selectionStartTime: viewModel.selectionStartTime,
-                selectionEndTime: viewModel.selectionEndTime,
-                currentTime: viewModel.currentTime,
-                isOnKeyTime: viewModel.isOnKeyTime
-            ),
+            state: viewModel.waveformState,
             containerWidth: containerWidth,
             onDragChanged: { translation in
                 viewModel.onDragChanged(translation: translation, containerWidth: containerWidth)

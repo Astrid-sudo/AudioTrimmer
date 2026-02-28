@@ -40,9 +40,7 @@ struct MusicTimelineView<WaveformContent: View>: View {
                 )
             }
         }
-        .padding()
-        .background(Color.gray.opacity(0.2))
-        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.extraLarge))
+        .cardPanel()
     }
 }
 

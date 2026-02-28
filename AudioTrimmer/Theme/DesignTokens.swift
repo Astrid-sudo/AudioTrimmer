@@ -77,3 +77,20 @@ enum Sizing {
     static let pickerHeight: CGFloat = 120
     static let selectionWindowBorder: CGFloat = 5
 }
+
+// MARK: - View Modifiers
+
+private struct CardPanelModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding()
+            .background(Color.gray.opacity(0.2))
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.extraLarge))
+    }
+}
+
+extension View {
+    func cardPanel() -> some View {
+        modifier(CardPanelModifier())
+    }
+}

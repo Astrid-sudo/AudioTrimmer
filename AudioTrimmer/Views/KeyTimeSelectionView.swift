@@ -60,9 +60,7 @@ struct KeyTimeSelectionView: View {
             }
             .frame(height: Sizing.keyTimeDotTapTarget)
         }
-        .padding()
-        .background(Color.gray.opacity(0.2))
-        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.extraLarge))
+        .cardPanel()
         .onChange(of: selectedKeyTimeIndex) { old, new in
             guard new != nil && old != new else { return }
             let rigid = UIImpactFeedbackGenerator(style: .rigid)

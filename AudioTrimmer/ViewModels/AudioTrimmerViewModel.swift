@@ -41,6 +41,20 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
     var barSpacing: CGFloat { waveformLayout.barSpacing }
     var totalWaveformWidth: CGFloat { waveformLayout.totalWidth }
 
+    var waveformState: WaveformState {
+        WaveformState(
+            samples: waveformSamples,
+            barWidth: barWidth,
+            barSpacing: barSpacing,
+            totalWidth: totalWaveformWidth,
+            offset: waveformOffset,
+            selectionStartTime: selectionStartTime,
+            selectionEndTime: selectionEndTime,
+            currentTime: currentTime,
+            isOnKeyTime: isOnKeyTime
+        )
+    }
+
     // MARK: - Forwarded: Playback
 
     var currentTime: TimeInterval { playback.currentTime }
