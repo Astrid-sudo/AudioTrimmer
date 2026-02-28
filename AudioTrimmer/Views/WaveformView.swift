@@ -82,15 +82,14 @@ struct WaveformView: View {
     private var selectionWindowBackground: some View {
         ZStack(alignment: .leading) {
             // Base background
-            RoundedRectangle(cornerRadius: CornerRadius.medium)
-                .fill(Color.white.opacity(0.05))
+            Color.white.opacity(0.05)
 
             // Playback progress fill (left to right)
-            RoundedRectangle(cornerRadius: CornerRadius.medium)
-                .fill(Color.playbackCurrent.opacity(1))
+            Color.playbackCurrent
                 .frame(width: windowWidth * playbackProgress)
         }
         .frame(width: windowWidth, height: Sizing.waveformHeight)
+        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
     }
 
     // MARK: - Selection Window Frame (border + icons)
