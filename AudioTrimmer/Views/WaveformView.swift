@@ -53,15 +53,26 @@ struct WaveformView: View {
     // MARK: - Waveform Bars
 
     private var waveformBars: some View {
-        HStack(alignment: .center, spacing: state.barSpacing) {
+        let playheadX = state.offset + windowWidth * playbackProgress
+
+        return HStack(alignment: .center, spacing: state.barSpacing) {
             ForEach(Array(state.samples.enumerated()), id: \.offset) { index, sample in
                 let barX = CGFloat(index) * (state.barWidth + state.barSpacing)
                 let isInsideWindow = barX >= state.offset
-                    && barX < state.offset + windowWidth
+                    && (barX + state.barWidth) < state.offset + windowWidth
+                let playedWidth = isInsideWindow
+                    ? min(max(playheadX - barX, 0), state.barWidth)
+                    : 0
 
                 RoundedRectangle(cornerRadius: CornerRadius.minimal)
                     .fill(isInsideWindow ? Color.waveformActive : Color.waveformInactive)
                     .frame(width: state.barWidth, height: Sizing.waveformBarMaxHeight * sample)
+                    .overlay(alignment: .leading) {
+                        Rectangle()
+                            .fill(Color.waveformPlayed)
+                            .frame(width: playedWidth)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.minimal))
             }
         }
     }
@@ -76,7 +87,7 @@ struct WaveformView: View {
 
             // Playback progress fill (left to right)
             RoundedRectangle(cornerRadius: CornerRadius.medium)
-                .fill(Color.playbackCurrent.opacity(0.25))
+                .fill(Color.playbackCurrent.opacity(1))
                 .frame(width: windowWidth * playbackProgress)
         }
         .frame(width: windowWidth, height: Sizing.waveformHeight)
