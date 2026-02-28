@@ -24,18 +24,20 @@ struct WaveformView: View {
 
     var body: some View {
         ZStack {
-            // Selection window background (behind everything)
-            selectionWindowBackground
+            // Inner clipped layer: background + bars stay inside the frame
+            ZStack {
+                selectionWindowBackground
 
-            // Scrollable waveform bars
-            waveformBars
-                .offset(x: (state.totalWidth - windowWidth) / 2 - state.offset)
+                waveformBars
+                    .offset(x: (state.totalWidth - windowWidth) / 2 - state.offset)
+            }
+            .frame(width: containerWidth, height: Sizing.waveformHeight)
+            .clipped()
 
-            // Selection window border frame (on top)
+            // Frame lives outside clipped layer so scale animation isn't cut off
             selectionWindowFrame
         }
         .frame(width: containerWidth, height: Sizing.waveformHeight)
-        .clipped()
         .contentShape(Rectangle())
         .gesture(
             DragGesture()
@@ -86,6 +88,8 @@ struct WaveformView: View {
         RoundedRectangle(cornerRadius: CornerRadius.medium)
             .strokeBorder(state.isOnKeyTime ? Color.selectionBorderStart : Color.gray, lineWidth: Sizing.selectionWindowBorder)
             .frame(width: windowWidth, height: Sizing.waveformHeight)
+            .scaleEffect(state.isOnKeyTime ? 1.02 : 1.0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.65), value: state.isOnKeyTime)
     }
 }
 
