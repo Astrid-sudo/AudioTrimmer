@@ -1,10 +1,5 @@
 import Foundation
 
-struct KeyTimePoint: Identifiable {
-    let id = UUID()
-    var percentage: Int
-}
-
 @Observable
 final class SettingsViewModel {
     var trackLengthText: String = "120"
