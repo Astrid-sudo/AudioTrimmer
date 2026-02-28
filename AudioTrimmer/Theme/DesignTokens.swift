@@ -75,5 +75,5 @@ enum Sizing {
     static let buttonWidth: CGFloat = 80
     static let buttonHeight: CGFloat = 40
     static let pickerHeight: CGFloat = 120
-    static let selectionWindowBorder: CGFloat = 3
+    static let selectionWindowBorder: CGFloat = 5
 }
