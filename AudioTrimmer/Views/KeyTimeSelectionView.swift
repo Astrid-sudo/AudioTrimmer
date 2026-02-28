@@ -38,6 +38,7 @@ struct KeyTimeSelectionView: View {
                         .fill(Color.selectionBorderStart)
                         .frame(width: rangeWidth, height: Sizing.trackHeight)
                         .offset(x: rangeOffset)
+                        .animation(.spring(response: 0.2, dampingFraction: 0.9), value: selectionStartPercentage)
 
                     // Dots
                     ForEach(Array(keyTimePercentages.enumerated()), id: \.offset) { index, percentage in
@@ -45,19 +46,35 @@ struct KeyTimeSelectionView: View {
                         Circle()
                             .fill(isSelected ? Color.keyTimeSelected : Color.keyTimeDefault)
                             .frame(width: Sizing.keyTimeDot, height: Sizing.keyTimeDot)
-                            .offset(x: trackWidth * CGFloat(percentage / 100.0) - Sizing.keyTimeDot / 2)
+                            .scaleEffect(isSelected ? 1.3 : 1.0)
+                            .animation(.spring(response: 0.3, dampingFraction: 0.65), value: isSelected)
+                            .frame(width: Sizing.keyTimeDotTapTarget, height: Sizing.keyTimeDotTapTarget)
+                            .contentShape(Circle())
+                            .offset(x: trackWidth * CGFloat(percentage / 100.0) - Sizing.keyTimeDotTapTarget / 2)
                             .onTapGesture {
                                 onSelectKeyTime(index)
                             }
                     }
                 }
-                .frame(height: Sizing.keyTimeDot)
+                .frame(height: Sizing.keyTimeDotTapTarget)
             }
-            .frame(height: Sizing.keyTimeDot)
+            .frame(height: Sizing.keyTimeDotTapTarget)
         }
         .padding()
         .background(Color.gray.opacity(0.2))
         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.extraLarge))
+        .onChange(of: selectedKeyTimeIndex) { old, new in
+            guard new != nil && old != new else { return }
+            let rigid = UIImpactFeedbackGenerator(style: .rigid)
+            let light = UIImpactFeedbackGenerator(style: .light)
+            rigid.prepare()
+            light.prepare()
+            rigid.impactOccurred()
+            Task {
+                try? await Task.sleep(for: .milliseconds(100))
+                light.impactOccurred()
+            }
+        }
     }
 }
 

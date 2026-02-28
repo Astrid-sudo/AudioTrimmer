@@ -34,7 +34,8 @@ enum CornerRadius {
 // MARK: - Sizing Tokens
 
 enum Sizing {
-    static let keyTimeDot: CGFloat = 20
+    static let keyTimeDot: CGFloat = 10
+    static let keyTimeDotTapTarget: CGFloat = 20
     static let trackHeight: CGFloat = 4
     static let waveformHeight: CGFloat = 80
     static let waveformBarMaxHeight: CGFloat = 60
