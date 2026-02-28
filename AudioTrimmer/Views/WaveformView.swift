@@ -7,7 +7,7 @@ struct WaveformView: View {
     let onDragEnded: () -> Void
 
     private var windowWidth: CGFloat {
-        containerWidth / 3
+        containerWidth * Sizing.selectionWindowRatio
     }
 
     private var windowStartX: CGFloat {
@@ -82,7 +82,7 @@ struct WaveformView: View {
     private var selectionWindowBackground: some View {
         ZStack(alignment: .leading) {
             // Base background
-            Color.white.opacity(0.05)
+            Color.selectionWindowBackground
 
             // Playback progress fill (left to right)
             Color.playbackCurrent

@@ -134,7 +134,7 @@ struct AudioTrimmerViewModelTests {
         )
         vm.updateContainerWidth(containerWidth)
 
-        let windowWidth = containerWidth / 3
+        let windowWidth = containerWidth * Sizing.selectionWindowRatio
         guard vm.totalWaveformWidth > 0 else { return }
         let ratio = Double(windowWidth / vm.totalWaveformWidth) * 100.0
 

@@ -35,6 +35,7 @@ extension Color {
     static let keyTimeDefault       = Palette.glaucous
     static let keyTimeSelected      = Color(light: Palette.mediumOrange, dark: Palette.warmAmber)
     static let selectionBorderStart = Color(light: Palette.mediumOrange, dark: Palette.warmAmber)
+    static let selectionWindowBackground = Color.white.opacity(0.05)
     static let waveformActive       = Color(light: Palette.blueSlate,    dark: Palette.paleSky)
     static let waveformPlayed       = Color(light: Palette.blueSlate,    dark: Palette.ghostWhite)
     static let waveformInactive     = Color(light: Palette.paleSky,      dark: Palette.glaucous)
@@ -76,6 +77,7 @@ enum Sizing {
     static let buttonHeight: CGFloat = 40
     static let pickerHeight: CGFloat = 120
     static let selectionWindowBorderWidth: CGFloat = 5
+    static let selectionWindowRatio: CGFloat = 1.0 / 3.0
 }
 
 // MARK: - View Modifiers
