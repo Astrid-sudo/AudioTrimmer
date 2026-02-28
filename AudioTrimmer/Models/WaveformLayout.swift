@@ -18,7 +18,8 @@ struct WaveformLayout {
         let windowWidth = containerWidth * Sizing.selectionWindowRatio
         let totalW = windowWidth * 100.0 / CGFloat(timelineLengthPercentage)
         let count = max(Int(ceil(totalW / (barWidth + barSpacing))), 1)
-        self.samples = (0..<count).map { _ in CGFloat.random(in: 0.1...1.0) }
+        let pattern: [CGFloat] = [1.0, 0.5, 0.7, 0.3]
+        self.samples = (0..<count).map { i in pattern[i % pattern.count] }
     }
 
     var totalWidth: CGFloat {
