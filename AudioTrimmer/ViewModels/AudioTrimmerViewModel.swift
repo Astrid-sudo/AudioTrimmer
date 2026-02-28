@@ -18,7 +18,8 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
 
     init(config: AudioTrimmerConfig, playback: Engine) {
         self.config = config
-        self.waveformLayout = WaveformLayout(containerWidth: 0, timelineLengthPercentage: config.timelineLengthPercentage)
+        self.waveformLayout = WaveformLayout(containerWidth: 0, timelineLengthPercentage: config.timelineLengthPercentage,
+                                              barWidth: Sizing.waveformBarWidth, barSpacing: Sizing.waveformBarSpacing)
         self.playback = playback
         playback.syncToSelection(startTime: selectionStartTime)
     }
@@ -28,7 +29,8 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
     func updateContainerWidth(_ containerWidth: CGFloat) {
         guard containerWidth > 0, containerWidth != waveformLayout.containerWidth else { return }
         let prevPercentage = selectionStartPercentage
-        waveformLayout = WaveformLayout(containerWidth: containerWidth, timelineLengthPercentage: config.timelineLengthPercentage)
+        waveformLayout = WaveformLayout(containerWidth: containerWidth, timelineLengthPercentage: config.timelineLengthPercentage,
+                                        barWidth: Sizing.waveformBarWidth, barSpacing: Sizing.waveformBarSpacing)
         let newOffset = CGFloat(prevPercentage / 100.0) * totalWaveformWidth
         waveformOffset = clampOffset(newOffset)
         dragStartOffset = waveformOffset
