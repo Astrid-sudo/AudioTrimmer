@@ -13,11 +13,11 @@ struct MusicTimelineView<WaveformContent: View>: View {
         VStack(spacing: Spacing.small) {
             Text("Music Timeline")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.textPrimary)
 
             Text("Selected: \(selectionStartFormatted) → \(selectionEndFormatted)")
                 .font(.subheadline)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.textPrimary)
 
             Text("Current: \(currentTimeFormatted)")
                 .font(.subheadline)

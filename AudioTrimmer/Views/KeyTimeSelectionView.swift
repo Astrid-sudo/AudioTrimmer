@@ -12,11 +12,11 @@ struct KeyTimeSelectionView: View {
         VStack(spacing: Spacing.small) {
             Text("KeyTime Selection")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.textPrimary)
 
             Text("Selection: \(selectionStartPercentage, specifier: "%.1f")% - \(selectionEndPercentage, specifier: "%.1f")%")
                 .font(.subheadline)
-                .foregroundStyle(.white)
+                .foregroundStyle(Color.textPrimary)
 
             Text("Current: \(currentTimePercentage, specifier: "%.1f")%")
                 .font(.subheadline)

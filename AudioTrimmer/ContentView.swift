@@ -10,7 +10,6 @@ struct ContentView: View {
                     AudioTrimmerView(config: config)
                 }
         }
-        .preferredColorScheme(.dark)
     }
 }
 
