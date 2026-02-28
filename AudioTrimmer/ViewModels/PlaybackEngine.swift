@@ -1,7 +1,7 @@
 import Foundation
 
 @Observable
-final class PlaybackEngine {
+final class MockPlaybackEngine: PlaybackEngineProtocol {
     var currentTime: TimeInterval = 0
     var isPlaying: Bool = false
 

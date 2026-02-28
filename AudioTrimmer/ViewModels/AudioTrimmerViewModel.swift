@@ -1,12 +1,12 @@
 import Foundation
 
 @Observable
-final class AudioTrimmerViewModel {
+final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
     // MARK: - Dependencies
 
     @ObservationIgnored let config: AudioTrimmerConfig
     private(set) var waveformLayout: WaveformLayout
-    let playback: PlaybackEngine
+    let playback: Engine
 
     // MARK: - Selection State
 
@@ -16,10 +16,10 @@ final class AudioTrimmerViewModel {
 
     // MARK: - Init
 
-    init(config: AudioTrimmerConfig) {
+    init(config: AudioTrimmerConfig, playback: Engine) {
         self.config = config
         self.waveformLayout = WaveformLayout(containerWidth: 0, timelineLengthPercentage: config.timelineLengthPercentage)
-        self.playback = PlaybackEngine()
+        self.playback = playback
         playback.syncToSelection(startTime: selectionStartTime)
     }
 

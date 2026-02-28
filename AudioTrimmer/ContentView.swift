@@ -7,7 +7,7 @@ struct ContentView: View {
         NavigationStack {
             SettingsView(onOpenTrimmer: { trimmerConfig = $0 })
                 .navigationDestination(item: $trimmerConfig) { config in
-                    AudioTrimmerView(config: config)
+                    AudioTrimmerView(config: config, engine: MockPlaybackEngine())
                 }
         }
     }

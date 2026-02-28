@@ -11,12 +11,15 @@ struct AudioTrimmerViewModelTests {
         trackLength: TimeInterval = 120,
         keyTimePercentages: [Double] = [10, 25, 50],
         timelineLengthPercentage: Double = 10
-    ) -> AudioTrimmerViewModel {
-        let vm = AudioTrimmerViewModel(config: AudioTrimmerConfig(
-            trackLength: trackLength,
-            keyTimePercentages: keyTimePercentages,
-            timelineLengthPercentage: timelineLengthPercentage
-        ))
+    ) -> AudioTrimmerViewModel<MockPlaybackEngine> {
+        let vm = AudioTrimmerViewModel(
+            config: AudioTrimmerConfig(
+                trackLength: trackLength,
+                keyTimePercentages: keyTimePercentages,
+                timelineLengthPercentage: timelineLengthPercentage
+            ),
+            playback: MockPlaybackEngine()
+        )
         vm.updateContainerWidth(testContainerWidth)
         return vm
     }
@@ -97,11 +100,14 @@ struct AudioTrimmerViewModelTests {
     ])
     func atMaxOffset_selectionShouldReach100AndKeepFullWidth(label: String, containerWidth: CGFloat) {
         let timelineLengthPercentage = 10.0
-        let vm = AudioTrimmerViewModel(config: AudioTrimmerConfig(
-            trackLength: 120,
-            keyTimePercentages: [50],
-            timelineLengthPercentage: timelineLengthPercentage
-        ))
+        let vm = AudioTrimmerViewModel(
+            config: AudioTrimmerConfig(
+                trackLength: 120,
+                keyTimePercentages: [50],
+                timelineLengthPercentage: timelineLengthPercentage
+            ),
+            playback: MockPlaybackEngine()
+        )
         vm.updateContainerWidth(containerWidth)
 
         vm.onDragChanged(translation: -vm.totalWaveformWidth * 2, containerWidth: containerWidth)
@@ -118,11 +124,14 @@ struct AudioTrimmerViewModelTests {
     ])
     func windowWidthRatio_shouldMatchTimelineLengthPercentage(label: String, containerWidth: CGFloat) {
         let timelineLengthPercentage = 10.0
-        let vm = AudioTrimmerViewModel(config: AudioTrimmerConfig(
-            trackLength: 120,
-            keyTimePercentages: [],
-            timelineLengthPercentage: timelineLengthPercentage
-        ))
+        let vm = AudioTrimmerViewModel(
+            config: AudioTrimmerConfig(
+                trackLength: 120,
+                keyTimePercentages: [],
+                timelineLengthPercentage: timelineLengthPercentage
+            ),
+            playback: MockPlaybackEngine()
+        )
         vm.updateContainerWidth(containerWidth)
 
         let windowWidth = containerWidth / 3
@@ -137,11 +146,14 @@ struct AudioTrimmerViewModelTests {
         let trackLength = 120.0
         let timelineLengthPercentage = 10.0
         let iPhoneContainerWidth: CGFloat = 311
-        let vm = AudioTrimmerViewModel(config: AudioTrimmerConfig(
-            trackLength: trackLength,
-            keyTimePercentages: [],
-            timelineLengthPercentage: timelineLengthPercentage
-        ))
+        let vm = AudioTrimmerViewModel(
+            config: AudioTrimmerConfig(
+                trackLength: trackLength,
+                keyTimePercentages: [],
+                timelineLengthPercentage: timelineLengthPercentage
+            ),
+            playback: MockPlaybackEngine()
+        )
         vm.updateContainerWidth(iPhoneContainerWidth)
 
         vm.onDragChanged(translation: -vm.totalWaveformWidth * 2, containerWidth: iPhoneContainerWidth)

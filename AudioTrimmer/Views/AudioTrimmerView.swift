@@ -1,10 +1,10 @@
 import SwiftUI
 
-struct AudioTrimmerView: View {
-    @State private var viewModel: AudioTrimmerViewModel
+struct AudioTrimmerView<Engine: PlaybackEngineProtocol>: View {
+    @State private var viewModel: AudioTrimmerViewModel<Engine>
 
-    init(config: AudioTrimmerConfig) {
-        _viewModel = State(initialValue: AudioTrimmerViewModel(config: config))
+    init(config: AudioTrimmerConfig, engine: Engine) {
+        _viewModel = State(initialValue: AudioTrimmerViewModel(config: config, playback: engine))
     }
 
     var body: some View {
@@ -81,10 +81,13 @@ struct AudioTrimmerView: View {
 
 #Preview {
     NavigationStack {
-        AudioTrimmerView(config: AudioTrimmerConfig(
-            trackLength: 120,
-            keyTimePercentages: [10, 25, 40, 60, 80],
-            timelineLengthPercentage: 10
-        ))
+        AudioTrimmerView(
+            config: AudioTrimmerConfig(
+                trackLength: 120,
+                keyTimePercentages: [10, 25, 40, 60, 80],
+                timelineLengthPercentage: 10
+            ),
+            engine: MockPlaybackEngine()
+        )
     }
 }
