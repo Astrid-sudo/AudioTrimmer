@@ -66,7 +66,7 @@ struct AudioTrimmerView<Engine: PlaybackEngineProtocol>: View {
                 viewModel.onDragChanged(translation: translation, containerWidth: containerWidth)
             },
             onDragEnded: {
-                viewModel.onDragEnded(containerWidth: containerWidth)
+                viewModel.onDragEnded()
             }
         )
     }

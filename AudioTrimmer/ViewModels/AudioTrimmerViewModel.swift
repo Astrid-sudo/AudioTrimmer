@@ -6,7 +6,7 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
 
     @ObservationIgnored let config: AudioTrimmerConfig
     private(set) var waveformLayout: WaveformLayout
-    let playback: Engine
+    private let playback: Engine
 
     // MARK: - Selection State
 
@@ -31,24 +31,17 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
         let prevPercentage = selectionStartPercentage
         waveformLayout = WaveformLayout(containerWidth: containerWidth, timelineLengthPercentage: config.timelineLengthPercentage,
                                         barWidth: Sizing.waveformBarWidth, barSpacing: Sizing.waveformBarSpacing)
-        let newOffset = CGFloat(prevPercentage / 100.0) * totalWaveformWidth
+        let newOffset = CGFloat(prevPercentage / 100.0) * waveformLayout.totalWidth
         waveformOffset = clampOffset(newOffset)
         dragStartOffset = waveformOffset
     }
 
-    // MARK: - Forwarded: Waveform Layout
-
-    var waveformSamples: [CGFloat] { waveformLayout.samples }
-    var barWidth: CGFloat { waveformLayout.barWidth }
-    var barSpacing: CGFloat { waveformLayout.barSpacing }
-    var totalWaveformWidth: CGFloat { waveformLayout.totalWidth }
-
     var waveformState: WaveformState {
         WaveformState(
-            samples: waveformSamples,
-            barWidth: barWidth,
-            barSpacing: barSpacing,
-            totalWidth: totalWaveformWidth,
+            samples: waveformLayout.samples,
+            barWidth: waveformLayout.barWidth,
+            barSpacing: waveformLayout.barSpacing,
+            totalWidth: waveformLayout.totalWidth,
             offset: waveformOffset,
             selectionStartTime: selectionStartTime,
             selectionEndTime: selectionEndTime,
@@ -71,8 +64,8 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
     // MARK: - Computed: Selection as Percentage
 
     var selectionStartPercentage: Double {
-        guard totalWaveformWidth > 0 else { return 0 }
-        return (Double(waveformOffset) / Double(totalWaveformWidth)) * 100.0
+        guard waveformLayout.totalWidth  > 0 else { return 0 }
+        return (Double(waveformOffset) / Double(waveformLayout.totalWidth)) * 100.0
     }
 
     var selectionEndPercentage: Double {
@@ -100,7 +93,7 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
 
     // MARK: - Formatted Time Strings
 
-    func formatTime(_ time: TimeInterval) -> String {
+    private func formatTime(_ time: TimeInterval) -> String {
         Duration.seconds(time).formatted(.time(pattern: .minuteSecond))
     }
 
@@ -124,7 +117,7 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
         playback.syncToSelection(startTime: selectionStartTime)
     }
 
-    func onDragEnded(containerWidth: CGFloat) {
+    func onDragEnded() {
         dragStartOffset = waveformOffset
         if wasPlayingBeforeDrag {
             wasPlayingBeforeDrag = false
@@ -154,7 +147,7 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
         selectedKeyTimeIndex = index
 
         let percentage = config.keyTimePercentages[index]
-        let targetOffset = CGFloat(percentage / 100.0) * totalWaveformWidth
+        let targetOffset = CGFloat(percentage / 100.0) * waveformLayout.totalWidth
         waveformOffset = clampOffset(targetOffset)
         dragStartOffset = waveformOffset
         playback.syncToSelection(startTime: selectionStartTime)
