@@ -55,26 +55,32 @@ struct WaveformView: View {
     private var waveformBars: some View {
         let playheadX = state.offset + windowWidth * playbackProgress
 
-        return HStack(alignment: .center, spacing: state.barSpacing) {
-            ForEach(Array(state.samples.enumerated()), id: \.offset) { index, sample in
+        return Canvas { context, size in
+            let centerY = size.height / 2
+
+            for (index, sample) in state.samples.enumerated() {
                 let barX = CGFloat(index) * (state.barWidth + state.barSpacing)
+                let barHeight = Sizing.waveformBarMaxHeight * sample
+                let barY = centerY - barHeight / 2
+                let rect = CGRect(x: barX, y: barY, width: state.barWidth, height: barHeight)
+                let path = Path(roundedRect: rect, cornerRadius: CornerRadius.minimal)
+
                 let isInsideWindow = barX >= state.offset
                     && (barX + state.barWidth) < state.offset + windowWidth
-                let playedWidth = isInsideWindow
-                    ? min(max(playheadX - barX, 0), state.barWidth)
-                    : 0
 
-                RoundedRectangle(cornerRadius: CornerRadius.minimal)
-                    .fill(isInsideWindow ? Color.waveformActive : Color.waveformInactive)
-                    .frame(width: state.barWidth, height: Sizing.waveformBarMaxHeight * sample)
-                    .overlay(alignment: .leading) {
-                        Rectangle()
-                            .fill(Color.waveformPlayed)
-                            .frame(width: playedWidth)
+                context.fill(path, with: .color(isInsideWindow ? Color.waveformActive : Color.waveformInactive))
+
+                if isInsideWindow {
+                    let playedWidth = min(max(playheadX - barX, 0), state.barWidth)
+                    if playedWidth > 0 {
+                        let playedRect = CGRect(x: barX, y: barY, width: playedWidth, height: barHeight)
+                        context.fill(Path(roundedRect: playedRect, cornerRadius: CornerRadius.minimal),
+                                     with: .color(Color.waveformPlayed))
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.minimal))
+                }
             }
         }
+        .frame(width: state.totalWidth, height: Sizing.waveformHeight)
     }
 
     // MARK: - Selection Window Background (with playback progress fill)
