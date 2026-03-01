@@ -10,10 +10,6 @@ struct WaveformView: View {
         containerWidth * Sizing.selectionWindowRatio
     }
 
-    private var windowStartX: CGFloat {
-        (containerWidth - windowWidth) / 2
-    }
-
     /// Playback progress within selection (0.0 to 1.0)
     private var playbackProgress: CGFloat {
         let duration = state.selectionEndTime - state.selectionStartTime
@@ -37,7 +33,6 @@ struct WaveformView: View {
             // Frame lives outside clipped layer so scale animation isn't cut off
             selectionWindowFrame
         }
-        .frame(width: containerWidth, height: Sizing.waveformHeight)
         .contentShape(Rectangle())
         .gesture(
             DragGesture()
