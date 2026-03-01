@@ -25,6 +25,9 @@ struct AudioTrimmerView<Engine: PlaybackEngineProtocol>: View {
             }
         }
         .navigationTitle("Audio Trimmer")
+        .onDisappear {
+            viewModel.reset()
+        }
     }
 
     // MARK: - Sections
