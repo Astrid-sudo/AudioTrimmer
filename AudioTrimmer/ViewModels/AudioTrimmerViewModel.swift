@@ -24,7 +24,9 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
         playback.syncToSelection(startTime: selectionStartTime)
     }
 
-    // MARK: - Layout Update
+    // MARK: - Layout
+
+    var containerWidth: CGFloat { waveformLayout.containerWidth }
 
     func updateContainerWidth(_ containerWidth: CGFloat) {
         guard containerWidth > 0, containerWidth != waveformLayout.containerWidth else { return }
@@ -105,8 +107,7 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
 
     @ObservationIgnored private var wasPlayingBeforeDrag = false
 
-    func onDragChanged(translation: CGFloat, containerWidth: CGFloat) {
-        updateContainerWidth(containerWidth)
+    func onDragChanged(translation: CGFloat) {
         if playback.isPlaying {
             wasPlayingBeforeDrag = true
             playback.pause()
@@ -137,9 +138,8 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
         config.keyTimePercentages.firstIndex { abs($0 - selectionStartPercentage) <= keyTimeMatchTolerance }
     }
 
-    func selectKeyTime(at index: Int, containerWidth: CGFloat) {
+    func selectKeyTime(at index: Int) {
         guard index >= 0, index < config.keyTimePercentages.count else { return }
-        updateContainerWidth(containerWidth)
 
         let wasPlaying = playback.isPlaying
         if wasPlaying { playback.pause() }

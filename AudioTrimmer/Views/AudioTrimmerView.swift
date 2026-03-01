@@ -8,21 +8,18 @@ struct AudioTrimmerView<Engine: PlaybackEngineProtocol>: View {
     }
 
     var body: some View {
-        GeometryReader { geometry in
-            let containerWidth = max(geometry.size.width - Spacing.medium * 4, 0)
-
-            ScrollView {
-                VStack(spacing: Spacing.large) {
-                    keyTimeSection(containerWidth: containerWidth)
-                    timelineSection(containerWidth: containerWidth)
-                }
-                .padding(.horizontal, Spacing.medium)
-                .padding(.top, Spacing.medium)
+        ScrollView {
+            VStack(spacing: Spacing.large) {
+                keyTimeSection
+                timelineSection
             }
-            .onChange(of: containerWidth, initial: true) { _, newWidth in
-                guard newWidth > 0 else { return }
-                viewModel.updateContainerWidth(newWidth)
-            }
+            .padding(.horizontal, Spacing.medium)
+            .padding(.top, Spacing.medium)
+        }
+        .onGeometryChange(for: CGFloat.self) { proxy in
+            max(proxy.size.width - Spacing.medium * 4, 0)
+        } action: { newWidth in
+            viewModel.updateContainerWidth(newWidth)
         }
         .navigationTitle("Audio Trimmer")
         .onDisappear {
@@ -32,7 +29,7 @@ struct AudioTrimmerView<Engine: PlaybackEngineProtocol>: View {
 
     // MARK: - Sections
 
-    private func keyTimeSection(containerWidth: CGFloat) -> some View {
+    private var keyTimeSection: some View {
         KeyTimeSelectionView(
             selectionStartPercentage: viewModel.selectionStartPercentage,
             selectionEndPercentage: viewModel.selectionEndPercentage,
@@ -40,12 +37,12 @@ struct AudioTrimmerView<Engine: PlaybackEngineProtocol>: View {
             selectedKeyTimeIndex: viewModel.selectedKeyTimeIndex,
             keyTimePercentages: viewModel.config.keyTimePercentages,
             onSelectKeyTime: { index in
-                viewModel.selectKeyTime(at: index, containerWidth: containerWidth)
+                viewModel.selectKeyTime(at: index)
             }
         )
     }
 
-    private func timelineSection(containerWidth: CGFloat) -> some View {
+    private var timelineSection: some View {
         MusicTimelineView(
             selectionStartFormatted: viewModel.selectionStartFormatted,
             selectionEndFormatted: viewModel.selectionEndFormatted,
@@ -54,16 +51,16 @@ struct AudioTrimmerView<Engine: PlaybackEngineProtocol>: View {
             onTogglePlayPause: { viewModel.togglePlayPause() },
             onReset: { viewModel.reset() }
         ) {
-            waveformSection(containerWidth: containerWidth)
+            waveformSection
         }
     }
 
-    private func waveformSection(containerWidth: CGFloat) -> some View {
+    private var waveformSection: some View {
         WaveformView(
             state: viewModel.waveformState,
-            containerWidth: containerWidth,
+            containerWidth: viewModel.containerWidth,
             onDragChanged: { translation in
-                viewModel.onDragChanged(translation: translation, containerWidth: containerWidth)
+                viewModel.onDragChanged(translation: translation)
             },
             onDragEnded: {
                 viewModel.onDragEnded()

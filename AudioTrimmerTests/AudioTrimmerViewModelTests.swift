@@ -29,7 +29,7 @@ struct AudioTrimmerViewModelTests {
     @Test func onDragChanged_whenDraggedLeft_shouldIncreaseSelection() {
         let vm = makeViewModel(trackLength: 100, timelineLengthPercentage: 10)
 
-        vm.onDragChanged(translation: -vm.waveformLayout.totalWidth * 0.5, containerWidth: testContainerWidth)
+        vm.onDragChanged(translation: -vm.waveformLayout.totalWidth * 0.5)
         vm.onDragEnded()
 
         #expect(vm.selectionStartPercentage > 0)
@@ -41,7 +41,7 @@ struct AudioTrimmerViewModelTests {
     @Test func selectionEndPercentage_whenDraggedPastEnd_shouldNotExceed100() {
         let vm = makeViewModel(timelineLengthPercentage: 30)
 
-        vm.onDragChanged(translation: -vm.waveformLayout.totalWidth * 2, containerWidth: testContainerWidth)
+        vm.onDragChanged(translation: -vm.waveformLayout.totalWidth * 2)
         vm.onDragEnded()
 
         #expect(vm.selectionEndPercentage <= 100.0)
@@ -53,7 +53,7 @@ struct AudioTrimmerViewModelTests {
         let vm = makeViewModel(keyTimePercentages: [50])
 
         let targetOffset = vm.waveformLayout.totalWidth * 0.5
-        vm.onDragChanged(translation: -targetOffset, containerWidth: testContainerWidth)
+        vm.onDragChanged(translation: -targetOffset)
 
         #expect(vm.isOnKeyTime == true)
     }
@@ -62,7 +62,7 @@ struct AudioTrimmerViewModelTests {
         let vm = makeViewModel(keyTimePercentages: [50])
 
         let targetOffset = vm.waveformLayout.totalWidth * 0.2
-        vm.onDragChanged(translation: -targetOffset, containerWidth: testContainerWidth)
+        vm.onDragChanged(translation: -targetOffset)
 
         #expect(vm.isOnKeyTime == false)
     }
@@ -72,7 +72,7 @@ struct AudioTrimmerViewModelTests {
     @Test func selectKeyTime_whenSelectingSecond_shouldJumpToCorrectPercentage() {
         let vm = makeViewModel(trackLength: 200, keyTimePercentages: [10, 50, 80])
 
-        vm.selectKeyTime(at: 1, containerWidth: testContainerWidth)
+        vm.selectKeyTime(at: 1)
 
         #expect(vm.selectedKeyTimeIndex == 1)
         #expect(abs(vm.selectionStartPercentage - 50.0) < 3.0)
@@ -83,7 +83,7 @@ struct AudioTrimmerViewModelTests {
     @Test func reset_afterDragging_shouldReturnCurrentTimeToSelectionStart() {
         let vm = makeViewModel()
 
-        vm.onDragChanged(translation: -vm.waveformLayout.totalWidth * 0.3, containerWidth: testContainerWidth)
+        vm.onDragChanged(translation: -vm.waveformLayout.totalWidth * 0.3)
         vm.onDragEnded()
         let expectedStart = vm.selectionStartTime
 
@@ -110,7 +110,7 @@ struct AudioTrimmerViewModelTests {
         )
         vm.updateContainerWidth(containerWidth)
 
-        vm.onDragChanged(translation: -vm.waveformLayout.totalWidth * 2, containerWidth: containerWidth)
+        vm.onDragChanged(translation: -vm.waveformLayout.totalWidth * 2)
 
         #expect(vm.selectionEndPercentage <= 100.0)
         let windowWidth = vm.selectionEndPercentage - vm.selectionStartPercentage
@@ -156,7 +156,7 @@ struct AudioTrimmerViewModelTests {
         )
         vm.updateContainerWidth(iPhoneContainerWidth)
 
-        vm.onDragChanged(translation: -vm.waveformLayout.totalWidth * 2, containerWidth: iPhoneContainerWidth)
+        vm.onDragChanged(translation: -vm.waveformLayout.totalWidth * 2)
 
         let expectedStartTime = trackLength * (1.0 - timelineLengthPercentage / 100.0)
         #expect(abs(vm.selectionStartTime - expectedStartTime) < 1.0,
