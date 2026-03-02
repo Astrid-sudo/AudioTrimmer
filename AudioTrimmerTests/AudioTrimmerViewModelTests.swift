@@ -75,7 +75,8 @@ struct AudioTrimmerViewModelTests {
         vm.selectKeyTime(at: 1)
 
         #expect(vm.selectedKeyTimeIndex == 1)
-        #expect(abs(vm.selectionStartPercentage - 50.0) < 3.0)
+        let tolerance = 3.0
+        #expect(abs(vm.selectionStartPercentage - 50.0) < tolerance)
     }
 
     // MARK: - Reset
@@ -114,7 +115,8 @@ struct AudioTrimmerViewModelTests {
 
         #expect(vm.selectionEndPercentage <= 100.0)
         let windowWidth = vm.selectionEndPercentage - vm.selectionStartPercentage
-        #expect(abs(windowWidth - timelineLengthPercentage) < 0.5,
+        let tolerance = 0.5
+        #expect(abs(windowWidth - timelineLengthPercentage) < tolerance,
                 "[\(label)] window should be ~\(timelineLengthPercentage)% but got \(windowWidth)%")
     }
 
@@ -137,8 +139,8 @@ struct AudioTrimmerViewModelTests {
         let windowWidth = containerWidth * Sizing.selectionWindowRatio
         guard vm.waveformLayout.totalWidth > 0 else { return }
         let ratio = Double(windowWidth / vm.waveformLayout.totalWidth) * 100.0
-
-        #expect(abs(ratio - timelineLengthPercentage) < 0.5,
+        let tolerance = 0.5
+        #expect(abs(ratio - timelineLengthPercentage) < tolerance,
                 "[\(label)] windowWidth/totalWidth should be ~\(timelineLengthPercentage)% but got \(ratio)%")
     }
 
@@ -159,7 +161,8 @@ struct AudioTrimmerViewModelTests {
         vm.onDragChanged(translation: -vm.waveformLayout.totalWidth * 2)
 
         let expectedStartTime = trackLength * (1.0 - timelineLengthPercentage / 100.0)
-        #expect(abs(vm.selectionStartTime - expectedStartTime) < 1.0,
+        let tolerance = 1.0
+        #expect(abs(vm.selectionStartTime - expectedStartTime) < tolerance,
                 "selectionStartTime should be ~\(expectedStartTime)s but got \(vm.selectionStartTime)s")
     }
 
