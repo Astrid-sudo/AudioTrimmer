@@ -107,6 +107,7 @@ final class AudioTrimmerViewModel<Engine: PlaybackEngineProtocol> {
 
     @ObservationIgnored private var wasPlayingBeforeDrag = false
 
+    /// Pauses playback while dragging, updates offset, and syncs playback position.
     func onDragChanged(translation: CGFloat) {
         if playback.isPlaying {
             wasPlayingBeforeDrag = true

@@ -93,7 +93,7 @@ struct WaveformView: View {
         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.medium))
     }
 
-    // MARK: - Selection Window Frame (border + icons)
+    // MARK: - Selection Window Frame (border)
 
     private var selectionWindowFrame: some View {
         RoundedRectangle(cornerRadius: CornerRadius.medium)

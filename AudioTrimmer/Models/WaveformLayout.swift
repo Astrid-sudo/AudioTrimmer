@@ -6,6 +6,7 @@ struct WaveformLayout {
     let barWidth: CGFloat
     let barSpacing: CGFloat
 
+    /// Derives total waveform width and sample count from the selection window ratio and timeline percentage.
     init(containerWidth: CGFloat, timelineLengthPercentage: Double,
          barWidth: CGFloat, barSpacing: CGFloat) {
         self.containerWidth = containerWidth
