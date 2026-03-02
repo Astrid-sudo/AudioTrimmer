@@ -67,10 +67,15 @@ The selection window is always `1/3` of the visible container width, centred on 
 
 ## Testing
 
-Unit tests cover the ViewModel logic using a `MockPlaybackEngine`:
+Unit tests cover ViewModel logic:
 
+**AudioTrimmerViewModel** (using `MockPlaybackEngine`)
 - Drag interaction and boundary clamping
 - Key time snapping within tolerance
 - Selection window never exceeds 100%
 - Waveform layout correctness across iPhone and iPad widths
-- Time formatting
+
+**SettingsViewModel**
+- Track length validation and boundary fallbacks
+- Key time add / remove constraints
+- Config building with deduplication and sorting
